@@ -14,7 +14,7 @@ app = FastAPI(title="Word Galaxy LIVE")
 
 class ScoreEvent(BaseModel):
     player: str = Field(min_length=1, max_length=40)
-    points: int = Field(ge=1, le=500)
+    points: int = Field(ge=1, le=44)
     category: str = Field(default="", max_length=80)
     answer: str = Field(default="", max_length=80)
 
