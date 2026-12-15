@@ -90,6 +90,8 @@ async def live_socket(ws: WebSocket):
                 "type": "gift",
                 "nickname": getattr(user, "nickname", username),
                 "gift": getattr(gift, "name", "Gift"),
+                "count": int(getattr(event, "repeat_count", 1) or 1),
+                "diamond_count": int(getattr(gift, "diamond_count", 0) or 0),
             })
 
         @client.on(FollowEvent)
