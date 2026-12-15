@@ -281,7 +281,8 @@ function tone(freq=660,duration=.12,type="sine",volume=.045){
  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration);
  }catch(e){}
 }
-function toggleSound(){audioEnabled=!audioEnabled;const b=$("soundToggle");b.textContent=audioEnabled?"🔊 SOUND ON":"🔇 SOUND OFF";b.setAttribute("aria-pressed",String(audioEnabled));if(audioEnabled)tone(740,.1,"sine")}\nfunction sfx(kind){
+function toggleSound(){audioEnabled=!audioEnabled;const b=$("soundToggle");b.textContent=audioEnabled?"🔊 SOUND ON":"🔇 SOUND OFF";b.setAttribute("aria-pressed",String(audioEnabled));if(audioEnabled)tone(740,.1,"sine")}
+function sfx(kind){
  if(kind==="start"){tone(440,.12,"triangle");setTimeout(()=>tone(660,.16,"triangle"),110);setTimeout(()=>tone(880,.2,"triangle"),230)}
  else if(kind==="correct"){tone(660,.1,"sine");setTimeout(()=>tone(880,.16,"sine"),90)}
  else if(kind==="gift"){tone(740,.12,"sine");setTimeout(()=>tone(990,.18,"sine"),100)}
