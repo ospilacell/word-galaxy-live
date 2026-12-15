@@ -100,11 +100,13 @@ async def live_socket(ws: WebSocket):
                 # Propagate WebSocketDisconnect into the cleanup handler.
                 await receive_task
             if client_task in done:
+                # Do not leave a pending receive coroutine attached to a
+                # socket whose TikTok client has already stopped.
+                if receive_task in pending:
+                    receive_task.cancel()
+                    with suppress(asyncio.CancelledError, Exception):
+                        await receive_task
                 break
-            if receive_task in pending:
-                receive_task.cancel()
-                with suppress(asyncio.CancelledError, Exception):
-                    await receive_task
 
     except WebSocketDisconnect:
         pass
