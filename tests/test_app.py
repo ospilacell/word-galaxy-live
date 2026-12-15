@@ -41,6 +41,9 @@ class AppSmokeTests(unittest.TestCase):
                 response = self.client.get("/health/ready")
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json(), {"ok": True, "database": "sqlite-local"})
+                board = self.client.get("/api/leaderboard")
+                self.assertEqual(board.status_code, 200)
+                self.assertEqual(board.json()["entries"], [])
 
     def test_invalid_database_url_does_not_fall_back(self):
         with patch.dict(os.environ, {"DATABASE_URL": "mysql://invalid", "WGL_SQLITE_PATH": ":memory:"}):
