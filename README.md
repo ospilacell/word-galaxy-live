@@ -17,13 +17,13 @@ Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 - Animasi visual ringan dengan dukungan preferensi reduced motion.
 - Skor sesi ditampilkan lokal pada browser; setiap jawaban benar dikirim ke API leaderboard server.
 - API skor: `POST /api/scores`; leaderboard: `GET /api/leaderboard`.
-- PostgreSQL digunakan bila `DATABASE_URL` tersedia; SQLite menjadi fallback untuk pengujian dan pengembangan lokal.
+- PostgreSQL Enzonic sudah dihubungkan ke proyek; aplikasi memakai PostgreSQL ketika `DATABASE_URL` tersedia, dan SQLite hanya menjadi fallback untuk pengujian/pengembangan lokal.
 
 ## Hosting dan deployment
 
 Enzonic adalah satu-satunya target hosting produksi yang dipilih untuk proyek ini. Konfigurasi deployment Render yang lama telah dihapus agar tidak membingungkan alur rilis. GitHub Pages hanya tersedia sebagai pratinjau manual dan tidak digunakan untuk produksi.
 
-Mode Enzonic yang dipakai harus mendukung proses FastAPI persisten dan WebSocket. Mode Functions tidak boleh dianggap sebagai bukti bahwa koneksi WebSocket TikTok LIVE berjalan terus-menerus.
+Deployment web saat ini berjalan dalam mode Functions untuk halaman dan API. Mode ini tidak boleh dianggap sebagai bukti bahwa koneksi WebSocket TikTok LIVE berjalan terus-menerus. Bridge LIVE membutuhkan layanan Enzonic mode Server yang mendukung WebSocket persisten.
 
 ## Alamat produksi
 
@@ -43,15 +43,15 @@ Jangan mengganti domain produksi tanpa persetujuan pemilik proyek.
 
 ## Database dan leaderboard
 
-Atur environment variable `DATABASE_URL` pada Enzonic ke connection string PostgreSQL dari database Enzonic. Driver psycopg 3 sudah tercantum di `requirements.txt`. Tabel `player_scores` dibuat otomatis saat API pertama kali dipakai. Tanpa `DATABASE_URL`, aplikasi menggunakan SQLite lokal (`word_galaxy.db`), yang cocok untuk pengembangan/pengujian tetapi tidak boleh dianggap sebagai penyimpanan global yang tahan restart pada filesystem hosting sementara.
+Database PostgreSQL Enzonic sudah terhubung ke proyek dan Enzonic menyediakan variabel koneksi `DATABASE_URL` serta `DATABASE_URL_UNPOOLED`. Driver psycopg 3 sudah tercantum di `requirements.txt`. Aplikasi memakai PostgreSQL ketika `DATABASE_URL` tersedia; tabel `player_scores` dibuat otomatis saat API skor pertama kali dipakai. Tanpa `DATABASE_URL`, aplikasi memakai SQLite lokal (`word_galaxy.db`), yang hanya cocok untuk pengembangan/pengujian.
 
-Leaderboard global baru benar-benar persisten lintas pengguna setelah `DATABASE_URL` PostgreSQL dipasang pada deployment produksi dan endpoint `/api/leaderboard` berhasil diuji. Endpoint `/health/ready` memeriksa konektivitas penyimpanan dan melaporkan `postgresql` atau `sqlite-local` tanpa membocorkan kredensial.
+Endpoint yang disediakan: `GET /health/ready` untuk memeriksa koneksi penyimpanan, `POST /api/scores` untuk menyimpan skor, `GET /api/leaderboard` untuk papan peringkat global, dan `GET /api/mvp` untuk Global MVP. Koneksi database aktif di panel Enzonic; keberhasilan seluruh alur simpan-baca skor tetap harus dibuktikan melalui pengujian endpoint aplikasi.
 
 ## Koneksi TikTok LIVE
 
 Halaman game yang berhasil diterbitkan tidak otomatis berarti koneksi TikTok LIVE sudah aktif. Bridge membutuhkan proses Python yang terus berjalan dan hosting yang mendukung WebSocket persisten.
 
-Jika bridge dipasang bersama aplikasi FastAPI, endpoint WebSocket adalah `/bridge/ws`. Health check bridge tersedia pada `/bridge/`. Masukkan username host TikTok tanpa tanda `@` pada halaman game.
+Kode bridge tersedia pada `bridge.py` dan dipasang di jalur `/bridge/ws` dalam aplikasi FastAPI. Namun, koneksi WebSocket persisten harus dijalankan melalui layanan Enzonic mode Server, bukan diasumsikan tersedia pada deployment Functions. Halaman game sekarang meminta alamat bridge aman `wss://` yang aktif; masukkan username host TikTok tanpa tanda `@`.
 
 Integrasi TikTokLive adalah integrasi pihak ketiga, bukan API resmi TikTok, dan kompatibilitasnya dapat berubah. Event komentar, like, gift, dan follow masih harus diuji saat akun host benar-benar sedang LIVE. Jangan pernah memasukkan password, OTP, cookie, atau token akun ke aplikasi ini.
 
@@ -59,9 +59,9 @@ Integrasi TikTokLive adalah integrasi pihak ketiga, bukan API resmi TikTok, dan 
 
 - MVP pada layar hasil dihitung lokal berdasarkan poin yang diperoleh setiap pemain pada ronde yang baru selesai; ini berbeda dari Global MVP sepanjang waktu.
 - Global MVP dan papan peringkat global mengambil agregat poin dari API server, tetapi baru persisten lintas perangkat setelah PostgreSQL Enzonic terpasang.
-- Koneksi TikTok LIVE dan runtime WebSocket pada domain produksi Enzonic belum diverifikasi melalui sesi LIVE nyata.
-- Keberhasilan GitHub Actions atau deployment halaman tidak membuktikan proses bridge Python berjalan.
-- PostgreSQL Enzonic belum diintegrasikan ke aplikasi.
+- Koneksi TikTok LIVE dan runtime WebSocket belum diverifikasi melalui sesi LIVE nyata.
+- Deployment halaman/API dalam mode Functions tidak membuktikan proses bridge Python berjalan; bridge memerlukan layanan Server yang mendukung WebSocket persisten.
+- Alur tulis-baca leaderboard perlu dites melalui API aplikasi meskipun database sudah aktif dan terhubung di Enzonic.
 - Audio dan animasi sudah ditambahkan di kode, tetapi belum diuji lintas perangkat dan browser secara menyeluruh.
 
 ## Menjalankan secara lokal
