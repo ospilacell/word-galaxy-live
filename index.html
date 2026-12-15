@@ -275,7 +275,7 @@ async function syncGlobalScore(name,points,answer){
  try{
   const response=await fetch("/api/scores",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({player:name,points,category:CATS[cat].n,answer})});
   if(!response.ok)throw new Error("Score sync unavailable");
-  refreshGlobalBoard();
+  await refreshGlobalBoard();
  }catch(e){const board=$("globalBoard");if(board)board.textContent="Score sync unavailable — check server database connection.";const status=$("status");if(status)status.textContent="Score could not be saved to the global leaderboard."}
 }
 async function refreshGlobalBoard(){
