@@ -148,5 +148,23 @@ class AppSmokeTests(unittest.TestCase):
         self.assertIn('function showResult(all){sfx("end");let arr=Object.entries(roundScores)', html)
 
 
+    def test_mvp_stays_in_sync_with_leaderboard_after_new_scores(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {
+                "WGL_SQLITE_PATH": os.path.join(directory, "mvp-sync.db"),
+                "DATABASE_URL": ""
+            }):
+                self.client.post("/api/scores", json={"player": "Pilot One", "points": 12})
+                self.client.post("/api/scores", json={"player": "Pilot Two", "points": 20})
+                board_before = self.client.get("/api/leaderboard").json()["entries"]
+                mvp_before = self.client.get("/api/mvp").json()["mvp"]
+                self.assertEqual(mvp_before, board_before[0])
+                self.client.post("/api/scores", json={"player": "Pilot One", "points": 15})
+                board_after = self.client.get("/api/leaderboard").json()["entries"]
+                mvp_after = self.client.get("/api/mvp").json()["mvp"]
+                self.assertEqual(board_after[0], {"player": "Pilot One", "points": 27})
+                self.assertEqual(mvp_after, board_after[0])
+
+
 if __name__ == "__main__":
     unittest.main()
