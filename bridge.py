@@ -1,7 +1,10 @@
+"""Word Galaxy LIVE — bridge komunitas eksperimental untuk event TikTok LIVE.
+Jalankan sebagai layanan Python terpisah; bukan API resmi TikTok.
+Jangan pernah meminta atau menyimpan password, OTP, cookie, maupun token akun.
+"""
 import asyncio
 import json
 import logging
-import os
 from contextlib import suppress
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -12,15 +15,17 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("word-galaxy-live")
 app = FastAPI(title="Word Galaxy LIVE Bridge")
 
+
 @app.get("/")
 async def health():
     return {"ok": True, "service": "Word Galaxy LIVE bridge"}
+
 
 @app.websocket("/ws")
 async def live_socket(ws: WebSocket):
     await ws.accept()
     client = None
-    task = None
+    client_task = None
     send_lock = asyncio.Lock()
 
     async def send(payload):
@@ -28,15 +33,17 @@ async def live_socket(ws: WebSocket):
             await ws.send_text(json.dumps(payload, ensure_ascii=False))
 
     try:
-        raw = await asyncio.wait_for(ws.receive_text(), timeout=25)
-        data = json.loads(raw)
-        if data.get("type") != "connect":
-            await send({"type": "status", "message": "Kirim pesan connect dengan username."})
+        raw = await asyncio.wait_for(ws.receive_text(), timeout=30)
+        config = json.loads(raw)
+        if config.get("type") != "connect":
+            await send({"type": "status", "message": "Pesan awal harus bertipe connect."})
             await ws.close(code=1008)
             return
-        username = str(data.get("username", "")).strip().lstrip("@")
-        if not username or len(username) > 50 or any(c.isspace() for c in username):
-            await send({"type": "status", "message": "Username tidak valid."})
+
+        username = str(config.get("username", "")).strip().lstrip("@")
+        if (not username or len(username) > 50 or
+                any(ch.isspace() for ch in username)):
+            await send({"type": "status", "message": "Username TikTok tidak valid."})
             await ws.close(code=1008)
             return
 
@@ -44,42 +51,62 @@ async def live_socket(ws: WebSocket):
 
         @client.on(CommentEvent)
         async def on_comment(event):
-            await send({"type": "comment", "username": getattr(event, "user", None) and getattr(event.user, "unique_id", username),
-                        "nickname": getattr(getattr(event, "user", None), "nickname", username),
-                        "comment": getattr(event, "comment", "")})
+            user = getattr(event, "user", None)
+            await send({
+                "type": "comment",
+                "username": getattr(user, "unique_id", username),
+                "nickname": getattr(user, "nickname", username),
+                "comment": getattr(event, "comment", ""),
+            })
 
         @client.on(LikeEvent)
         async def on_like(event):
-            await send({"type": "like", "nickname": getattr(getattr(event, "user", None), "nickname", username)})
+            user = getattr(event, "user", None)
+            await send({"type": "like", "nickname": getattr(user, "nickname", username)})
 
         @client.on(GiftEvent)
         async def on_gift(event):
-            gift = getattr(getattr(event, "gift", None), "name", "Gift")
-            await send({"type": "gift", "nickname": getattr(getattr(event, "user", None), "nickname", username),
-                        "gift": gift})
+            user = getattr(event, "user", None)
+            gift = getattr(event, "gift", None)
+            await send({
+                "type": "gift",
+                "nickname": getattr(user, "nickname", username),
+                "gift": getattr(gift, "name", "Gift"),
+            })
 
         @client.on(FollowEvent)
         async def on_follow(event):
-            await send({"type": "follow", "nickname": getattr(getattr(event, "user", None), "nickname", username)})
+            user = getattr(event, "user", None)
+            await send({"type": "follow", "nickname": getattr(user, "nickname", username)})
 
-        task = asyncio.create_task(client.start())
-        await send({"type": "status", "message": "Menghubungkan ke LIVE @" + username})
+        async def run_client():
+            try:
+                await send({"type": "status", "message": "Menghubungkan ke LIVE @" + username})
+                await client.start()
+            except Exception as exc:
+                log.exception("TikTok LIVE connection failed")
+                with suppress(Exception):
+                    await send({"type": "status", "message": "Koneksi LIVE gagal: " + str(exc)[:160]})
+
+        client_task = asyncio.create_task(run_client())
         while True:
+            # Menjaga sesi WebSocket tetap terbuka sampai browser memutuskan koneksi.
             await ws.receive_text()
+
     except WebSocketDisconnect:
         pass
     except asyncio.TimeoutError:
         with suppress(Exception):
-            await send({"type": "status", "message": "Tidak menerima konfigurasi koneksi."})
+            await send({"type": "status", "message": "Konfigurasi koneksi tidak diterima."})
     except Exception as exc:
-        log.exception("TikTok bridge session failed")
+        log.exception("Bridge session error")
         with suppress(Exception):
-            await send({"type": "status", "message": "Koneksi LIVE gagal: " + str(exc)[:180]})
+            await send({"type": "status", "message": "Bridge error: " + str(exc)[:160]})
     finally:
         if client is not None:
             with suppress(Exception):
-                await client.stop()
-        if task is not None and not task.done():
-            task.cancel()
+                await client.disconnect()
+        if client_task is not None and not client_task.done():
+            client_task.cancel()
             with suppress(asyncio.CancelledError, Exception):
-                await task
+                await client_task
