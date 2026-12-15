@@ -4,25 +4,42 @@ Game tebak kata berbahasa Indonesia untuk dimainkan saat siaran langsung atau be
 
 ## Fitur
 - 6 kategori: Alam, Hewan, Makanan, Teknologi, Tempat, dan Benda.
-- Timer ronde yang dapat diatur (30–120 detik).
-- Petunjuk huruf, lewati soal, efek suara, dan papan skor lokal.
+- Timer ronde 30–120 detik, petunjuk huruf, lewati soal, dan efek suara.
+- Papan skor lokal (tersimpan pada browser/perangkat yang digunakan).
 - Tampilan responsif untuk ponsel dan desktop.
-- Antarmuka WebSocket opsional untuk menerima komentar dari bridge eksternal.
+- Klien WebSocket untuk menerima komentar, like, gift, dan follow dari bridge.
 
-## Menjalankan
-Buka `index.html` di browser, atau publikasikan sebagai situs statis menggunakan GitHub Pages.
+## Publikasi game dengan GitHub Pages
+1. Buka **Settings → Pages** pada repository.
+2. Pada **Build and deployment → Source**, pilih **GitHub Actions**.
+3. Workflow `.github/workflows/pages.yml` akan membangun dan menerbitkan situs saat ada push ke branch `main`.
+4. Pantau tab **Actions** sampai workflow berstatus sukses.
+5. URL situs: https://ospilacell.github.io/word-galaxy-live/
 
-### GitHub Pages
-1. Buka **Settings → Pages**.
-2. Pada **Build and deployment**, pilih **Deploy from a branch**.
-3. Pilih branch **main** dan folder **/(root)**, lalu tekan **Save**.
-4. Setelah proses publikasi selesai, alamat situs akan muncul di halaman Pages.
+## Menjalankan bridge komentar LIVE
+GitHub Pages hanya meng-host file statis. Bridge Python berjalan sebagai layanan terpisah.
 
-## Integrasi TikTok LIVE
-Bagian koneksi di halaman ini adalah klien WebSocket. Agar komentar LIVE dapat diterima, siapkan server bridge terpisah yang kompatibel dengan protokol pesan aplikasi. Isi alamatnya dengan URL **wss://** yang dapat dijangkau browser. GitHub Pages hanya meng-host file statis dan tidak menjalankan Python.
+### Deploy dengan Render
+1. Masuk ke Render dan pilih **New → Blueprint**.
+2. Hubungkan repository `ospilacell/word-galaxy-live`.
+3. Render akan membaca `render.yaml`; tinjau lalu buat layanan `word-galaxy-live-bridge`.
+4. Setelah layanan aktif, salin domain HTTPS layanan. Ubah awalan `https://` menjadi `wss://` dan tambahkan `/ws`.
+5. Di game, masukkan username TikTok host (tanpa @), tempel URL WebSocket tersebut, lalu tekan **Hubungkan**.
 
-Koneksi komentar LIVE bergantung pada layanan/klien pihak ketiga dan dapat berubah sewaktu-waktu. Uji pada akun dan siaran yang memang Anda kelola. Jangan masukkan kata sandi atau cookie akun TikTok ke halaman ini.
+Contoh format URL bridge: `wss://nama-layanan.onrender.com/ws`.
 
-## Catatan
-- Papan skor disimpan di `localStorage` browser yang sedang digunakan; belum tersinkron antarperangkat.
-- Aplikasi ini proyek independen dan bukan produk resmi TikTok.
+Bridge memakai library pihak ketiga TikTokLive untuk membaca event LIVE publik. Ketersediaan koneksi bergantung pada perubahan layanan TikTok dan library; belum ada jaminan selalu berhasil. Uji ketika akun host sedang LIVE. Jangan masukkan kata sandi, cookie, atau kode login TikTok ke aplikasi/bridge.
+
+## Cara bermain
+1. Tekan **Mulai ronde**.
+2. Tebak kata berdasarkan kategori dan petunjuk.
+3. Ketik jawaban di kolom game, atau biarkan komentar LIVE menjadi tebakan.
+4. Petunjuk membuka satu huruf dan mengurangi 5 poin dari skor Host.
+5. Skor disimpan di browser lokal; belum tersinkron antarpengguna/perangkat.
+
+## Catatan teknis
+- File utama: `index.html`.
+- Bridge: `bridge.py` (FastAPI + TikTokLive).
+- Dependensi bridge: `requirements.txt`.
+- Blueprint bridge: `render.yaml`.
+- Game ini proyek independen, bukan produk resmi TikTok.
