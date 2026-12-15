@@ -276,7 +276,7 @@ async function syncGlobalScore(name,points,answer){
   const response=await fetch("/api/scores",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({player:name,points,category:CATS[cat].n,answer})});
   if(!response.ok)throw new Error("Score sync unavailable");
   refreshGlobalBoard();
- }catch(e){const board=$("globalBoard");if(board&&!board.dataset.loaded)board.textContent="Global leaderboard will appear when the server database is connected."}
+ }catch(e){const board=$("globalBoard");if(board)board.textContent="Score sync unavailable — check server database connection.";const status=$("status");if(status)status.textContent="Score could not be saved to the global leaderboard."}
 }
 async function refreshGlobalBoard(){
  const board=$("globalBoard");if(!board)return;
@@ -286,7 +286,7 @@ async function refreshGlobalBoard(){
   const data=await response.json();
   board.dataset.loaded="1";
   board.innerHTML=data.entries.length?data.entries.map((x,i)=>'<div class="activity-row"><b>'+(i+1)+'. '+escapeHtml(x.player)+'</b><span>'+x.points+' pts</span></div>').join(""):"No scores yet — be the first!";
- }catch(e){board.textContent="Global leaderboard is waiting for database setup."}
+ }catch(e){board.textContent="Global leaderboard unavailable — server database connection needs attention."}
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 const $=x=>document.getElementById(x),clean=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
