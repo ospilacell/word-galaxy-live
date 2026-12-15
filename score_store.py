@@ -1,0 +1,66 @@
+"""Persistent score storage: PostgreSQL in production, SQLite for local tests."""
+import os
+import sqlite3
+from pathlib import Path
+from urllib.parse import urlparse
+
+
+def _connect():
+    url = os.getenv("DATABASE_URL", "").strip()
+    if url.startswith(("postgres://", "postgresql://")):
+        import psycopg
+        return psycopg.connect(url), True
+    path = os.getenv("WGL_SQLITE_PATH", str(Path(__file__).with_name("word_galaxy.db")))
+    return sqlite3.connect(path), False
+
+
+def _sql(postgres, statement):
+    return statement.replace("?", "%s") if postgres else statement
+
+
+def record_score(player, points, category, answer):
+    conn, postgres = _connect()
+    try:
+        cur = conn.cursor()
+        if postgres:
+            cur.execute("""CREATE TABLE IF NOT EXISTS player_scores (
+                player TEXT PRIMARY KEY, points BIGINT NOT NULL DEFAULT 0,
+                last_category TEXT NOT NULL DEFAULT '', last_answer TEXT NOT NULL DEFAULT '',
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        else:
+            cur.execute("""CREATE TABLE IF NOT EXISTS player_scores (
+                player TEXT PRIMARY KEY, points INTEGER NOT NULL DEFAULT 0,
+                last_category TEXT NOT NULL DEFAULT '', last_answer TEXT NOT NULL DEFAULT '',
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        cur.execute(_sql(postgres, """INSERT INTO player_scores
+            (player, points, last_category, last_answer, updated_at)
+            VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(player) DO UPDATE SET
+            points = player_scores.points + excluded.points,
+            last_category = excluded.last_category,
+            last_answer = excluded.last_answer,
+            updated_at = CURRENT_TIMESTAMP"""), (player, points, category, answer))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_leaderboard(limit=20):
+    conn, postgres = _connect()
+    try:
+        cur = conn.cursor()
+        if postgres:
+            cur.execute("""CREATE TABLE IF NOT EXISTS player_scores (
+                player TEXT PRIMARY KEY, points BIGINT NOT NULL DEFAULT 0,
+                last_category TEXT NOT NULL DEFAULT '', last_answer TEXT NOT NULL DEFAULT '',
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        else:
+            cur.execute("""CREATE TABLE IF NOT EXISTS player_scores (
+                player TEXT PRIMARY KEY, points INTEGER NOT NULL DEFAULT 0,
+                last_category TEXT NOT NULL DEFAULT '', last_answer TEXT NOT NULL DEFAULT '',
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        conn.commit()
+        cur.execute(_sql(postgres, "SELECT player, points FROM player_scores ORDER BY points DESC, player ASC LIMIT ?"), (limit,))
+        return [{"player": row[0], "points": row[1]} for row in cur.fetchall()]
+    finally:
+        conn.close()
