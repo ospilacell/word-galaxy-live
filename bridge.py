@@ -35,6 +35,10 @@ async def live_socket(ws: WebSocket):
     try:
         raw = await asyncio.wait_for(ws.receive_text(), timeout=30)
         config = json.loads(raw)
+        if not isinstance(config, dict):
+            await send({"type": "status", "message": "Konfigurasi koneksi harus berupa objek JSON."})
+            await ws.close(code=1008)
+            return
         if config.get("type") != "connect":
             await send({"type": "status", "message": "Pesan awal harus bertipe connect."})
             await ws.close(code=1008)
