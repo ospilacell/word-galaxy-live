@@ -11,8 +11,13 @@ def _connect():
             raise ValueError("DATABASE_URL must be a PostgreSQL connection string")
         import psycopg
         return psycopg.connect(url, connect_timeout=5), True
-    path = os.getenv("WGL_SQLITE_PATH", str(Path(__file__).with_name("word_galaxy.db")))
-    return sqlite3.connect(path), False
+
+    # SQLite is only for explicitly configured local/test runs. Never silently
+    # fall back to an ephemeral filesystem database on production Functions.
+    path = os.getenv("WGL_SQLITE_PATH", "").strip()
+    if path:
+        return sqlite3.connect(path), False
+    raise RuntimeError("DATABASE_URL is required; SQLite requires explicit WGL_SQLITE_PATH")
 
 
 def _sql(postgres, statement):
@@ -70,7 +75,9 @@ def get_leaderboard(limit=20):
 def storage_backend():
     """Describe the configured score backend without exposing credentials."""
     url = os.getenv("DATABASE_URL", "").strip()
-    return "postgresql" if url.startswith(("postgres://", "postgresql://")) else "sqlite-local"
+    if url.startswith(("postgres://", "postgresql://")):
+        return "postgresql"
+    return "sqlite-local" if os.getenv("WGL_SQLITE_PATH", "").strip() else "unconfigured"
 
 
 def check_storage():
