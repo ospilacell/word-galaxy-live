@@ -6,7 +6,9 @@ from pathlib import Path
 
 def _connect():
     url = os.getenv("DATABASE_URL", "").strip()
-    if url.startswith(("postgres://", "postgresql://")):
+    if url:
+        if not url.startswith(("postgres://", "postgresql://")):
+            raise ValueError("DATABASE_URL must be a PostgreSQL connection string")
         import psycopg
         return psycopg.connect(url), True
     path = os.getenv("WGL_SQLITE_PATH", str(Path(__file__).with_name("word_galaxy.db")))
