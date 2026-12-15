@@ -86,6 +86,13 @@ class AppSmokeTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 422)
 
+    def test_global_mvp_is_empty_before_any_scores(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "empty-mvp.db"), "DATABASE_URL": ""}):
+                response = self.client.get("/api/mvp")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json(), {"ok": True, "mvp": None})
+
     def test_global_mvp_returns_top_persistent_player(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "mvp.db"), "DATABASE_URL": ""}):
