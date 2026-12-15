@@ -2,7 +2,6 @@
 import os
 import sqlite3
 from pathlib import Path
-from urllib.parse import urlparse
 
 
 def _connect():
@@ -62,5 +61,21 @@ def get_leaderboard(limit=20):
         conn.commit()
         cur.execute(_sql(postgres, "SELECT player, points FROM player_scores ORDER BY points DESC, player ASC LIMIT ?"), (limit,))
         return [{"player": row[0], "points": row[1]} for row in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def storage_backend():
+    """Describe the configured score backend without exposing credentials."""
+    url = os.getenv("DATABASE_URL", "").strip()
+    return "postgresql" if url.startswith(("postgres://", "postgresql://")) else "sqlite-local"
+
+
+def check_storage():
+    conn, _ = _connect()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT 1")
+        return cur.fetchone()[0] == 1
     finally:
         conn.close()
