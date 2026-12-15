@@ -41,6 +41,13 @@ Jangan mengganti domain produksi tanpa persetujuan pemilik proyek.
 - `.github/workflows/quality-check.yml`: pemeriksaan otomatis Python, FastAPI, dan JavaScript.
 - `.github/workflows/pages.yml`: pratinjau GitHub Pages manual saja; bukan hosting produksi.
 
+## Status verifikasi terbaru
+
+- Commit `89862bd` menambahkan pengujian integrasi terhadap PostgreSQL 17 sungguhan di layanan database sementara GitHub Actions.
+- Workflow `Word Galaxy LIVE Quality Checks` untuk commit tersebut selesai dengan status **success**. Pemeriksaan mencakup kompilasi Python, smoke test FastAPI, integrasi PostgreSQL, dan sintaks JavaScript browser.
+- Pengujian CI membuktikan alur kode terhadap PostgreSQL pada lingkungan CI; pengujian itu **bukan** bukti bahwa endpoint produksi Enzonic sudah berhasil tersambung. Validasi produksi tetap dilakukan melalui `GET /health/ready`, pengiriman skor, lalu pembacaan leaderboard dan MVP.
+- Setelah setiap perubahan pada branch `main`, Enzonic perlu menyelesaikan deployment baru sebelum kode terbaru dianggap aktif di domain produksi.
+
 ## Database dan leaderboard
 
 Database PostgreSQL Enzonic sudah terhubung ke proyek dan Enzonic menyediakan variabel koneksi `DATABASE_URL` serta `DATABASE_URL_UNPOOLED`. Driver psycopg 3 sudah tercantum di `requirements.txt`. Aplikasi memakai PostgreSQL ketika `DATABASE_URL` tersedia; tabel `player_scores` dibuat otomatis saat API skor pertama kali dipakai. Tanpa `DATABASE_URL`, aplikasi memakai SQLite lokal (`word_galaxy.db`), yang hanya cocok untuk pengembangan/pengujian.
