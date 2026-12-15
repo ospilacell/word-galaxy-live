@@ -258,7 +258,8 @@ const CATS=[
 {n:"✨ WORLD LANDMARKS",w:["EIFFEL TOWER","GREAT WALL","TAJ MAHAL","COLOSSEUM","PYRAMIDS","MACHU PICCHU","PETRA","BIG BEN"]},
 {n:"✨ ART FORMS",w:["PAINTING","SCULPTURE","DANCE","THEATER","PHOTOGRAPHY","POETRY","POTTERY","CALLIGRAPHY"]}
 ];
-let cat=0,round=0,secs=90,clock=null,active=false,likes=0,solved=[],scores=(()=>{try{return JSON.parse(localStorage.getItem("wgl_scores")||"{}")}catch{return {}}})(),combo={},doubleUntil=0,ws=null,spot=0;\nfunction saveScores(){try{localStorage.setItem("wgl_scores",JSON.stringify(scores))}catch{}}
+let cat=0,round=0,secs=90,clock=null,active=false,likes=0,solved=[],scores=(()=>{try{return JSON.parse(localStorage.getItem("wgl_scores")||"{}")}catch{return {}}})(),combo={},doubleUntil=0,ws=null,spot=0;
+function saveScores(){try{localStorage.setItem("wgl_scores",JSON.stringify(scores))}catch{}}
 const $=x=>document.getElementById(x),clean=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 function log(n,m){let d=document.createElement("div");d.className="chat";let b=document.createElement("b");b.textContent=n+": ";d.append(b,document.createTextNode(m));if($("chats").classList.contains("notice"))$("chats").textContent="";$("chats").prepend(d);while($("chats").children.length>20)$("chats").lastChild.remove()}
 function rank(){let arr=Object.entries(scores).sort((a,b)=>b[1]-a[1]);$("ranks").replaceChildren();$("playerCount").textContent=arr.length;arr.slice(0,5).forEach(([n,p],i)=>{let d=document.createElement("div");d.className="leaderrow";let a=document.createElement("b");a.textContent=i+1;let nm=document.createElement("span");nm.textContent=n;let sc=document.createElement("strong");sc.textContent=p;d.append(a,nm,sc);$("ranks").append(d)});if(!arr.length)$("ranks").innerHTML='<div class="notice">Be the first to guess!</div>';if(arr.length)$("best").textContent="⭐ Today's best: "+arr[0][0]+" · "+arr[0][1]}
