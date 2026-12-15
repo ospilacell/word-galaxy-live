@@ -6,7 +6,7 @@ Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 
 - Antarmuka responsif untuk ponsel dan desktop.
 - 60 kategori, masing-masing berisi 8 jawaban.
-- Timer ronde 90 detik, skor, combo, layar hasil, dan MVP lokal.
+- Timer ronde 90 detik, skor, combo, layar hasil, dan MVP ronde lokal.
 - Tebakan manual dari halaman game dan tebakan melalui komentar TikTok LIVE.
 - WebSocket bridge untuk menerima komentar, like, gift, dan follow TikTok LIVE.
 - Setiap 100 like membuka satu huruf selama ronde aktif.
@@ -15,7 +15,7 @@ Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 - Power-up: reveal, tambah waktu, double points, all letters, spotlight, dan Galaxy Round.
 - Efek suara berbasis Web Audio untuk mulai, jawaban benar, gift, dan akhir ronde; tersedia tombol SOUND ON/OFF.
 - Animasi visual ringan dengan dukungan preferensi reduced motion.
-- Skor pemain disimpan lokal pada browser dan jawaban benar disinkronkan ke API leaderboard global.
+- Skor sesi ditampilkan lokal pada browser; setiap jawaban benar dikirim ke API leaderboard server.
 - API skor: `POST /api/scores`; leaderboard: `GET /api/leaderboard`.
 - PostgreSQL digunakan bila `DATABASE_URL` tersedia; SQLite menjadi fallback untuk pengujian dan pengembangan lokal.
 
@@ -45,7 +45,7 @@ Jangan mengganti domain produksi tanpa persetujuan pemilik proyek.
 
 Atur environment variable `DATABASE_URL` pada Enzonic ke connection string PostgreSQL dari database Enzonic. Driver psycopg 3 sudah tercantum di `requirements.txt`. Tabel `player_scores` dibuat otomatis saat API pertama kali dipakai. Tanpa `DATABASE_URL`, aplikasi menggunakan SQLite lokal (`word_galaxy.db`), yang cocok untuk pengembangan/pengujian tetapi tidak boleh dianggap sebagai penyimpanan global yang tahan restart pada filesystem hosting sementara.
 
-Leaderboard global baru benar-benar aktif lintas pengguna setelah `DATABASE_URL` PostgreSQL dipasang pada deployment produksi dan endpoint `/api/leaderboard` berhasil diuji.
+Leaderboard global baru benar-benar persisten lintas pengguna setelah `DATABASE_URL` PostgreSQL dipasang pada deployment produksi dan endpoint `/api/leaderboard` berhasil diuji. Endpoint `/health/ready` memeriksa konektivitas penyimpanan dan melaporkan `postgresql` atau `sqlite-local` tanpa membocorkan kredensial.
 
 ## Koneksi TikTok LIVE
 
@@ -57,8 +57,8 @@ Integrasi TikTokLive adalah integrasi pihak ketiga, bukan API resmi TikTok, dan 
 
 ## Batasan yang diketahui dan belum selesai
 
-- Leaderboard dan MVP saat ini bersifat lokal di browser; belum tersinkron antarperangkat atau antarpenonton.
-- Data skor lokal memakai penyimpanan browser dan tidak otomatis menjadi data bersama.
+- MVP pada layar hasil masih dihitung dari skor lokal sesi/browser; belum menjadi MVP global per ronde.
+- Papan peringkat global mengambil agregat poin dari API server, tetapi baru persisten lintas perangkat setelah PostgreSQL Enzonic terpasang.
 - Koneksi TikTok LIVE dan runtime WebSocket pada domain produksi Enzonic belum diverifikasi melalui sesi LIVE nyata.
 - Keberhasilan GitHub Actions atau deployment halaman tidak membuktikan proses bridge Python berjalan.
 - PostgreSQL Enzonic belum diintegrasikan ke aplikasi.
