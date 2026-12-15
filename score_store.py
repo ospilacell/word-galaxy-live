@@ -74,10 +74,23 @@ def storage_backend():
 
 
 def check_storage():
-    conn, _ = _connect()
+    """Verify connectivity and that the score table can be initialized."""
+    conn, postgres = _connect()
     try:
         cur = conn.cursor()
-        cur.execute("SELECT 1")
-        return cur.fetchone()[0] == 1
+        if postgres:
+            cur.execute("""CREATE TABLE IF NOT EXISTS player_scores (
+                player TEXT PRIMARY KEY, points BIGINT NOT NULL DEFAULT 0,
+                last_category TEXT NOT NULL DEFAULT '', last_answer TEXT NOT NULL DEFAULT '',
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        else:
+            cur.execute("""CREATE TABLE IF NOT EXISTS player_scores (
+                player TEXT PRIMARY KEY, points INTEGER NOT NULL DEFAULT 0,
+                last_category TEXT NOT NULL DEFAULT '', last_answer TEXT NOT NULL DEFAULT '',
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        cur.execute("SELECT COUNT(*) FROM player_scores")
+        cur.fetchone()
+        conn.commit()
+        return True
     finally:
         conn.close()
