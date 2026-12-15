@@ -35,6 +35,20 @@ class AppSmokeTests(unittest.TestCase):
             self.assertEqual(message.get("type"), "status")
             self.assertIn("tidak valid", message.get("message", ""))
 
+    def test_bridge_rejects_non_connect_initial_message(self):
+        with self.client.websocket_connect("/bridge/ws") as websocket:
+            websocket.send_text('{"type":"ping"}')
+            message = websocket.receive_json()
+            self.assertEqual(message.get("type"), "status")
+            self.assertIn("connect", message.get("message", ""))
+
+    def test_bridge_reports_malformed_initial_json(self):
+        with self.client.websocket_connect("/bridge/ws") as websocket:
+            websocket.send_text("{not-json")
+            message = websocket.receive_json()
+            self.assertEqual(message.get("type"), "status")
+            self.assertIn("Bridge error", message.get("message", ""))
+
     def test_storage_readiness(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "ready.db"), "DATABASE_URL": ""}):
