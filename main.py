@@ -50,6 +50,16 @@ async def submit_score(event: ScoreEvent):
     return {"ok": True, "player": player, "points_added": event.points}
 
 
+@app.get("/api/mvp")
+async def global_mvp():
+    """Return the current all-time MVP from the persistent global leaderboard."""
+    try:
+        entries = get_leaderboard(1)
+        return {"ok": True, "mvp": entries[0] if entries else None}
+    except Exception:
+        raise HTTPException(status_code=503, detail="Score storage unavailable")
+
+
 @app.get("/api/leaderboard")
 async def leaderboard(limit: int = 20):
     if limit < 1 or limit > 100:
