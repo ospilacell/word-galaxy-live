@@ -35,6 +35,13 @@ class AppSmokeTests(unittest.TestCase):
             self.assertEqual(message.get("type"), "status")
             self.assertIn("tidak valid", message.get("message", ""))
 
+    def test_bridge_rejects_non_object_initial_json(self):
+        with self.client.websocket_connect("/bridge/ws") as websocket:
+            websocket.send_text("[]")
+            message = websocket.receive_json()
+            self.assertEqual(message.get("type"), "status")
+            self.assertIn("objek JSON", message.get("message", ""))
+
     def test_bridge_rejects_non_connect_initial_message(self):
         with self.client.websocket_connect("/bridge/ws") as websocket:
             websocket.send_text('{"type":"ping"}')
