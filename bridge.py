@@ -62,7 +62,7 @@ async def live_socket(ws: WebSocket):
         @client.on(LikeEvent)
         async def on_like(event):
             user = getattr(event, "user", None)
-            await send({"type": "like", "nickname": getattr(user, "nickname", username)})
+            await send({"type": "like", "nickname": getattr(user, "nickname", username), "count": getattr(event, "count", 1)})
 
         @client.on(GiftEvent)
         async def on_gift(event):
