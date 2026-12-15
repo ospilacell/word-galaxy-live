@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -137,6 +138,14 @@ class AppSmokeTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 201)
                 self.assertEqual(response.json()["player"], "Galaxy Pilot")
                 self.assertEqual(board.json()["entries"][0]["player"], "Galaxy Pilot")
+
+
+    def test_round_mvp_uses_only_current_round_points(self):
+        html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+        self.assertIn("roundScores={}", html)
+        self.assertIn("roundScores[name]=(roundScores[name]||0)+pts", html)
+        self.assertIn("solved.hints={};combo={};roundScores={};", html)
+        self.assertIn('function showResult(all){sfx("end");let arr=Object.entries(roundScores)', html)
 
 
 if __name__ == "__main__":
