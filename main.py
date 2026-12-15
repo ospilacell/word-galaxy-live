@@ -1,5 +1,6 @@
 """Word Galaxy LIVE web app, score API, and TikTok LIVE WebSocket bridge."""
 from pathlib import Path
+import logging
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -10,6 +11,7 @@ from score_store import check_storage, get_leaderboard, record_score, storage_ba
 
 BASE_DIR = Path(__file__).resolve().parent
 app = FastAPI(title="Word Galaxy LIVE")
+log = logging.getLogger("word-galaxy-live")
 
 
 class ScoreEvent(BaseModel):
@@ -35,6 +37,7 @@ async def readiness():
         check_storage()
         return {"ok": True, "database": storage_backend()}
     except Exception:
+        log.exception("Readiness check failed: score storage unavailable")
         raise HTTPException(status_code=503, detail="Score storage unavailable")
 
 
