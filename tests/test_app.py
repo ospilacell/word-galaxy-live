@@ -86,6 +86,15 @@ class AppSmokeTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 422)
 
+    def test_global_mvp_returns_top_persistent_player(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "mvp.db"), "DATABASE_URL": ""}):
+                self.client.post("/api/scores", json={"player": "Pilot One", "points": 12})
+                self.client.post("/api/scores", json={"player": "Pilot Two", "points": 20})
+                response = self.client.get("/api/mvp")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["mvp"], {"player": "Pilot Two", "points": 20})
+
     def test_leaderboard_limit_bounds(self):
         self.assertEqual(self.client.get("/api/leaderboard?limit=0").status_code, 422)
         self.assertEqual(self.client.get("/api/leaderboard?limit=101").status_code, 422)
