@@ -17,6 +17,12 @@ Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 - Animasi visual ringan dengan dukungan preferensi reduced motion.
 - Skor lokal disimpan pada browser melalui localStorage.
 
+## Hosting dan deployment
+
+Enzonic adalah satu-satunya target hosting produksi yang dipilih untuk proyek ini. Konfigurasi deployment Render yang lama telah dihapus agar tidak membingungkan alur rilis. GitHub Pages hanya tersedia sebagai pratinjau manual dan tidak digunakan untuk produksi.
+
+Mode Enzonic yang dipakai harus mendukung proses FastAPI persisten dan WebSocket. Mode Functions tidak boleh dianggap sebagai bukti bahwa koneksi WebSocket TikTok LIVE berjalan terus-menerus.
+
 ## Alamat produksi
 
 Alamat produksi yang harus dipertahankan:
@@ -30,7 +36,8 @@ Jangan mengganti domain produksi tanpa persetujuan pemilik proyek.
 - `main.py`: aplikasi FastAPI yang menyajikan game dan memasang bridge di jalur `/bridge`.
 - `bridge.py`: WebSocket bridge berbasis pustaka pihak ketiga TikTokLive.
 - `requirements.txt`: dependensi Python.
-- `.github/workflows/pages.yml`: workflow publikasi GitHub Pages untuk situs statis.
+- `.github/workflows/quality-check.yml`: pemeriksaan otomatis Python, FastAPI, dan JavaScript.
+- `.github/workflows/pages.yml`: pratinjau GitHub Pages manual saja; bukan hosting produksi.
 
 ## Koneksi TikTok LIVE
 
