@@ -28,6 +28,13 @@ class AppSmokeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json().get("ok"), True)
 
+    def test_storage_readiness(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "ready.db"), "DATABASE_URL": ""}):
+                response = self.client.get("/health/ready")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json(), {"ok": True, "database": "sqlite-local"})
+
     def test_score_submission_and_leaderboard(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "test.db"), "DATABASE_URL": ""}):
