@@ -9,7 +9,7 @@ from contextlib import suppress
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from TikTokLive import TikTokLiveClient
-from TikTokLive.events import CommentEvent, LikeEvent, GiftEvent, FollowEvent
+from TikTokLive.events import ConnectEvent, DisconnectEvent, CommentEvent, LikeEvent, GiftEvent, FollowEvent
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("word-galaxy-live")
@@ -49,6 +49,24 @@ async def live_socket(ws: WebSocket):
 
         client = TikTokLiveClient(unique_id=username)
 
+        @client.on(ConnectEvent)
+        async def on_connect(event):
+            room_id = getattr(event, "room_id", None) or getattr(client, "room_id", None)
+            await send({
+                "type": "status",
+                "state": "connected",
+                "message": "Terhubung ke LIVE @" + username,
+                "room_id": str(room_id) if room_id else None,
+            })
+
+        @client.on(DisconnectEvent)
+        async def on_disconnect(event):
+            await send({
+                "type": "status",
+                "state": "disconnected",
+                "message": "Koneksi LIVE terputus.",
+            })
+
         @client.on(CommentEvent)
         async def on_comment(event):
             user = getattr(event, "user", None)
@@ -81,7 +99,7 @@ async def live_socket(ws: WebSocket):
 
         async def run_client():
             try:
-                await send({"type": "status", "message": "Menghubungkan ke LIVE @" + username})
+                await send({"type": "status", "state": "connecting", "message": "Menghubungkan ke LIVE @" + username})
                 await client.start()
             except Exception as exc:
                 log.exception("TikTok LIVE connection failed")
