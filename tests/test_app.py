@@ -1,6 +1,9 @@
+import os
+import tempfile
 import unittest
-from fastapi.testclient import TestClient
+from unittest.mock import patch
 
+from fastapi.testclient import TestClient
 from main import app
 
 
@@ -13,6 +16,7 @@ class AppSmokeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response.headers.get("content-type", ""))
         self.assertIn("Word Galaxy", response.text)
+        self.assertIn("globalBoard", response.text)
 
     def test_main_health(self):
         response = self.client.get("/health")
@@ -23,6 +27,30 @@ class AppSmokeTests(unittest.TestCase):
         response = self.client.get("/bridge/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json().get("ok"), True)
+
+    def test_score_submission_and_leaderboard(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "test.db"), "DATABASE_URL": ""}):
+                first = self.client.post("/api/scores", json={
+                    "player": "TestPlayer", "points": 12,
+                    "category": "TEST CATEGORY", "answer": "TEST ANSWER"
+                })
+                second = self.client.post("/api/scores", json={
+                    "player": "TestPlayer", "points": 8,
+                    "category": "TEST CATEGORY", "answer": "ANOTHER ANSWER"
+                })
+                board = self.client.get("/api/leaderboard")
+                self.assertEqual(first.status_code, 201)
+                self.assertEqual(second.status_code, 201)
+                self.assertEqual(board.status_code, 200)
+                self.assertEqual(board.json()["entries"][0]["player"], "TestPlayer")
+                self.assertEqual(board.json()["entries"][0]["points"], 20)
+
+    def test_score_rejects_invalid_points(self):
+        response = self.client.post("/api/scores", json={
+            "player": "TestPlayer", "points": 0
+        })
+        self.assertEqual(response.status_code, 422)
 
 
 if __name__ == "__main__":
