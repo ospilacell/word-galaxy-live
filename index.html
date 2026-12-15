@@ -123,6 +123,62 @@ body{min-width:320px;min-height:100vh;min-height:100svh;overflow-x:hidden}
 }
 
 
+
+/* Phone-first game view: tuck secondary LIVE tools behind a drawer. */
+.mobileExtras{margin-top:8px;border:1px solid #48417c;border-radius:13px;background:#100e32;overflow:hidden}
+.mobileExtras>summary{list-style:none;cursor:pointer;padding:10px 12px;color:#55eaff;font-size:11px;font-weight:900;letter-spacing:.8px;text-align:center}
+.mobileExtras>summary::-webkit-details-marker{display:none}
+.mobileExtras>summary:after{content:" ＋";color:#ffdf4d}
+.mobileExtras[open]>summary:after{content:" −"}
+.mobileExtras>.side{padding:0 8px 8px}
+@media(min-width:801px){
+ .mobileExtras{border:0;background:transparent;overflow:visible;margin:0}
+ .mobileExtras>summary{display:none}
+ .mobileExtras:not([open])>.side{display:flex}
+ .mobileExtras>.side{padding:0}
+}
+@media(max-width:800px){
+ .shell{max-width:590px;padding-top:8px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .head{margin-bottom:6px;align-items:center}
+ .tag{font-size:9px;letter-spacing:1px}
+ .btn{padding:8px 10px;font-size:11px}
+ .panel{padding:8px}
+ .hud{gap:4px;margin-bottom:5px}
+ .hudbox{padding:5px 3px}
+ .hudbox small{font-size:8px;letter-spacing:.5px}
+ .hudbox b{font-size:clamp(14px,4vw,19px)}
+ .stage{grid-template-columns:64px minmax(0,1fr);gap:2px 5px;padding:0 0 3px}
+ .mascot{width:64px;height:76px;transform:scale(.58);transform-origin:top center}
+ .category{padding:8px 6px}
+ .category h2{font-size:clamp(16px,4.5vw,21px);line-height:1.05}
+ .bubble{font-size:10px;padding:5px 9px;margin:0 auto 3px}
+ .likes{font-size:10px}
+ .likes strong{font-size:13px}
+ .hintbar{margin:5px 0;padding:6px 8px;font-size:10px}
+ .answers{gap:5px}
+ .answerCard{min-height:43px;padding:5px 26px 5px 5px;gap:4px;border-radius:10px}
+ .answerCard .avatar{width:24px;height:24px;font-size:9px}
+ .answerCard .who{font-size:8px}
+ .answerCard .word{font-size:clamp(12px,3.4vw,15px)}
+ .answerCard .pts{font-size:8px;padding:2px 4px;right:3px;top:3px}
+ .letter{height:22px;width:clamp(12px,3.6vw,18px);font-size:10px}
+ .bottom{grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+ .power,.leader{padding:6px;border-radius:10px}
+ .power h3,.leader h3{font-size:10px;margin-bottom:4px;letter-spacing:.7px}
+ .power button{width:calc(50% - 4px);font-size:9px;padding:5px 3px;margin:1px}
+ .leaderrow{font-size:9px;padding:3px}
+ .footer{font-size:9px;margin-top:6px}
+ .mobileExtras{margin-top:6px}
+}
+@media(max-width:360px){
+ .answers{gap:4px}
+ .answerCard{min-height:40px;padding-right:22px}
+ .answerCard .word{font-size:12px}
+ .letter{height:20px}
+ .power button{font-size:8px;padding:5px 2px}
+ .bottom{gap:4px}
+}
+
 </style></head>
 <body><div class="shell">
 <header class="head"><div><div class="brand">WORD <span>GALAXY</span></div><div class="tag">TIKTOK LIVE WORD CHALLENGE</div></div><div><button class="btn" id="start">▶ MULAI GAME</button></div></header>
@@ -132,11 +188,11 @@ body{min-width:320px;min-height:100vh;min-height:100svh;overflow-x:hidden}
 <div class="likes"> <span>💗 Likes reveal letters</span><strong id="likeHint">0 likes</strong></div><div class="hintbar" id="hintbar">💬 GUESS IN THE CHAT! Ketik jawaban di komentar LIVE.</div>
 <div class="answers" id="answers"></div>
 <div class="bottom"><div class="power"><h3>✨ POWER UPS</h3><button class="btn" id="reveal">🌹 Reveal a letter</button><button class="btn" id="time">⏱ +10 seconds</button><button class="btn" id="double">🍩 Double points 20s</button><button class="btn" id="allletters">🎁 Letter in every word</button><button class="btn" id="spotlight">🔦 Spotlight ×3</button><button class="btn" id="galaxy">🌌 Galaxy round</button></div><div class="leader"><h3>🏆 TOP PLAYERS <span style="float:right;color:#54eaff">♟ <span id="playerCount">0</span></span></h3><div id="ranks"><div class="notice">Be the first to guess!</div></div><div class="notice" id="best"></div></div></div>
-</section><aside class="side">
+</section><aside><details class="mobileExtras" open><summary>📡 LIVE CONNECTION &amp; ACTIVITY SETTINGS</summary><div class="side">
 <section class="panel"><h3>💬 GUESS IN CHAT</h3><div class="notice">Jawaban benar dari komentar LIVE akan mengisi slot dan menambah poin pemain secara otomatis.</div><div class="field"><input id="manualName" placeholder="Nama pemain (demo)"></div><div class="field"><input id="manualGuess" placeholder="Coba jawaban untuk demo"><button class="btn primary" id="sendGuess">Kirim</button></div><div class="field"><input id="username" placeholder="Username TikTok host"><button class="btn" id="connect">Connect</button></div><div class="liveStatus"><i class="dot" id="dot"></i><span id="status">Belum terhubung ke LIVE</span></div><div class="field"><input id="bridge" placeholder="wss://alamat-bridge/ws"></div><button class="btn" id="disconnect" disabled>Disconnect</button><p class="notice">Bridge TikTok harus berjalan di server WebSocket terpisah. Fitur demo di halaman ini dapat dicoba tanpa koneksi LIVE.</p></section>
 <section class="panel wide"><h3>📡 LIVE ACTIVITY</h3><div id="chats" class="activity notice">Aktivitas penonton akan muncul di sini.</div></section>
 <section class="panel wide"><h3>⚙️ GAME CONTROL</h3><div class="field"><button class="btn" id="next">Next category</button><button class="btn" id="reset">Reset scores</button></div><div class="notice">Round berlangsung 90 detik. Ada 8 jawaban untuk setiap kategori. Poin bertambah berdasarkan urutan jawaban dan combo.</div></section>
-</aside></main><div class="footer">WORD GALAXY LIVE • Independent fan-made game interface</div></div>
+</div></details></aside></main><div class="footer">WORD GALAXY LIVE • Independent fan-made game interface</div></div>
 <div class="overlay" id="overlay"><div class="result"><div class="winner">🏆</div><h2 id="resultTitle">ALL FOUND!</h2><p id="resultSub">8/8 answers found</p><h3 id="mvp">Round MVP</h3><div style="font-size:25px" id="mvpName">—</div><p id="mvpScore"></p><button class="btn primary" id="continue">NEXT ROUND</button></div></div>
 <script>
 "use strict";
