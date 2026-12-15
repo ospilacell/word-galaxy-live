@@ -15,7 +15,9 @@ Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 - Power-up: reveal, tambah waktu, double points, all letters, spotlight, dan Galaxy Round.
 - Efek suara berbasis Web Audio untuk mulai, jawaban benar, gift, dan akhir ronde; tersedia tombol SOUND ON/OFF.
 - Animasi visual ringan dengan dukungan preferensi reduced motion.
-- Skor lokal disimpan pada browser melalui localStorage.
+- Skor pemain disimpan lokal pada browser dan jawaban benar disinkronkan ke API leaderboard global.
+- API skor: `POST /api/scores`; leaderboard: `GET /api/leaderboard`.
+- PostgreSQL digunakan bila `DATABASE_URL` tersedia; SQLite menjadi fallback untuk pengujian dan pengembangan lokal.
 
 ## Hosting dan deployment
 
@@ -38,6 +40,12 @@ Jangan mengganti domain produksi tanpa persetujuan pemilik proyek.
 - `requirements.txt`: dependensi Python.
 - `.github/workflows/quality-check.yml`: pemeriksaan otomatis Python, FastAPI, dan JavaScript.
 - `.github/workflows/pages.yml`: pratinjau GitHub Pages manual saja; bukan hosting produksi.
+
+## Database dan leaderboard
+
+Atur environment variable `DATABASE_URL` pada Enzonic ke connection string PostgreSQL dari database Enzonic. Driver psycopg 3 sudah tercantum di `requirements.txt`. Tabel `player_scores` dibuat otomatis saat API pertama kali dipakai. Tanpa `DATABASE_URL`, aplikasi menggunakan SQLite lokal (`word_galaxy.db`), yang cocok untuk pengembangan/pengujian tetapi tidak boleh dianggap sebagai penyimpanan global yang tahan restart pada filesystem hosting sementara.
+
+Leaderboard global baru benar-benar aktif lintas pengguna setelah `DATABASE_URL` PostgreSQL dipasang pada deployment produksi dan endpoint `/api/leaderboard` berhasil diuji.
 
 ## Koneksi TikTok LIVE
 
