@@ -35,6 +35,17 @@ class AppSmokeTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json(), {"ok": True, "database": "sqlite-local"})
 
+    def test_invalid_database_url_does_not_fall_back(self):
+        with patch.dict(os.environ, {"DATABASE_URL": "mysql://invalid", "WGL_SQLITE_PATH": ":memory:"}):
+            response = self.client.get("/health/ready")
+            self.assertEqual(response.status_code, 503)
+
+    def test_whitespace_player_name_is_rejected(self):
+        response = self.client.post("/api/scores", json={
+            "player": "   ", "points": 10
+        })
+        self.assertEqual(response.status_code, 422)
+
     def test_score_submission_and_leaderboard(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "test.db"), "DATABASE_URL": ""}):
