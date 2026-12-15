@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from bridge import app as bridge_app
-from score_store import get_leaderboard, record_score
+from score_store import check_storage, get_leaderboard, record_score, storage_backend
 
 BASE_DIR = Path(__file__).resolve().parent
 app = FastAPI(title="Word Galaxy LIVE")
@@ -27,6 +27,15 @@ async def home():
 @app.get("/health")
 async def health():
     return {"ok": True, "service": "Word Galaxy LIVE"}
+
+
+@app.get("/health/ready")
+async def readiness():
+    try:
+        check_storage()
+        return {"ok": True, "database": storage_backend()}
+    except Exception:
+        raise HTTPException(status_code=503, detail="Score storage unavailable")
 
 
 @app.post("/api/scores", status_code=201)
