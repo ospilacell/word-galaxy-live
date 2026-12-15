@@ -86,6 +86,21 @@ class AppSmokeTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 422)
 
+    def test_leaderboard_limit_bounds(self):
+        self.assertEqual(self.client.get("/api/leaderboard?limit=0").status_code, 422)
+        self.assertEqual(self.client.get("/api/leaderboard?limit=101").status_code, 422)
+
+    def test_player_name_is_normalized_before_scoring(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "normalized.db"), "DATABASE_URL": ""}):
+                response = self.client.post("/api/scores", json={
+                    "player": "  Galaxy   Pilot  ", "points": 7
+                })
+                board = self.client.get("/api/leaderboard")
+                self.assertEqual(response.status_code, 201)
+                self.assertEqual(response.json()["player"], "Galaxy Pilot")
+                self.assertEqual(board.json()["entries"][0]["player"], "Galaxy Pilot")
+
 
 if __name__ == "__main__":
     unittest.main()
