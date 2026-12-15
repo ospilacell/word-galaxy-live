@@ -28,6 +28,13 @@ class AppSmokeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json().get("ok"), True)
 
+    def test_bridge_rejects_invalid_connection_username(self):
+        with self.client.websocket_connect("/bridge/ws") as websocket:
+            websocket.send_text('{"type":"connect","username":"bad user"}')
+            message = websocket.receive_json()
+            self.assertEqual(message.get("type"), "status")
+            self.assertIn("tidak valid", message.get("message", ""))
+
     def test_storage_readiness(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"WGL_SQLITE_PATH": os.path.join(directory, "ready.db"), "DATABASE_URL": ""}):
