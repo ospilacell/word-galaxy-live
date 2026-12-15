@@ -70,6 +70,12 @@ class AppSmokeTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 422)
 
+    def test_score_rejects_points_above_game_cap(self):
+        response = self.client.post("/api/scores", json={
+            "player": "TestPlayer", "points": 45
+        })
+        self.assertEqual(response.status_code, 422)
+
 
 if __name__ == "__main__":
     unittest.main()
