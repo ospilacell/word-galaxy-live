@@ -89,9 +89,22 @@ async def live_socket(ws: WebSocket):
                     await send({"type": "status", "message": "Koneksi LIVE gagal: " + str(exc)[:160]})
 
         client_task = asyncio.create_task(run_client())
-        while True:
-            # Menjaga sesi WebSocket tetap terbuka sampai browser memutuskan koneksi.
-            await ws.receive_text()
+        while not client_task.done():
+            # Pantau koneksi browser dan tugas TikTok secara bersamaan.
+            receive_task = asyncio.create_task(ws.receive_text())
+            done, pending = await asyncio.wait(
+                {receive_task, client_task},
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            if receive_task in done:
+                # Propagate WebSocketDisconnect into the cleanup handler.
+                await receive_task
+            if client_task in done:
+                break
+            if receive_task in pending:
+                receive_task.cancel()
+                with suppress(asyncio.CancelledError, Exception):
+                    await receive_task
 
     except WebSocketDisconnect:
         pass
