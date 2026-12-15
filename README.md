@@ -6,7 +6,7 @@ Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 
 - Antarmuka responsif untuk ponsel dan desktop.
 - 60 kategori, masing-masing berisi 8 jawaban.
-- Timer ronde 90 detik, skor, combo, layar hasil, dan MVP ronde lokal.
+- Timer ronde 90 detik, skor, combo, layar hasil, dan MVP ronde berdasarkan poin yang diperoleh pada ronde aktif (bukan akumulasi skor sesi).
 - Tebakan manual dari halaman game dan tebakan melalui komentar TikTok LIVE.
 - WebSocket bridge untuk menerima komentar, like, gift, dan follow TikTok LIVE.
 - Setiap 100 like membuka satu huruf selama ronde aktif.
@@ -57,8 +57,8 @@ Integrasi TikTokLive adalah integrasi pihak ketiga, bukan API resmi TikTok, dan 
 
 ## Batasan yang diketahui dan belum selesai
 
-- MVP pada layar hasil masih dihitung dari skor lokal sesi/browser; belum menjadi MVP global per ronde.
-- Papan peringkat global mengambil agregat poin dari API server, tetapi baru persisten lintas perangkat setelah PostgreSQL Enzonic terpasang.
+- MVP pada layar hasil dihitung lokal berdasarkan poin yang diperoleh setiap pemain pada ronde yang baru selesai; ini berbeda dari Global MVP sepanjang waktu.
+- Global MVP dan papan peringkat global mengambil agregat poin dari API server, tetapi baru persisten lintas perangkat setelah PostgreSQL Enzonic terpasang.
 - Koneksi TikTok LIVE dan runtime WebSocket pada domain produksi Enzonic belum diverifikasi melalui sesi LIVE nyata.
 - Keberhasilan GitHub Actions atau deployment halaman tidak membuktikan proses bridge Python berjalan.
 - PostgreSQL Enzonic belum diintegrasikan ke aplikasi.
