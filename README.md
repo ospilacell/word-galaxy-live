@@ -1,16 +1,16 @@
 # Word Galaxy LIVE
 
-Game tebak kata untuk dimainkan bersama penonton siaran langsung.
+Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 
-## Status fitur saat ini
+## Fitur
 
-- Antarmuka game responsif untuk ponsel dan desktop.
-- 6 kategori, masing-masing berisi 8 jawaban.
-- Ronde 90 detik, skor pemain, combo, papan peringkat lokal, dan layar hasil ronde.
-- Demo tebakan manual langsung dari halaman game.
-- Klien WebSocket untuk menerima komentar, like, gift, dan follow dari bridge TikTok LIVE.
+- Antarmuka responsif untuk ponsel dan desktop dengan layout LIVE vertikal.
+- **60 kategori**, masing-masing berisi 8 jawaban.
+- Ronde dengan timer, skor, combo, papan peringkat lokal, dan layar hasil.
+- Tebakan manual langsung dari halaman game.
+- WebSocket bridge untuk menerima komentar, like, gift, dan follow TikTok LIVE.
 - Setiap 100 like membuka satu huruf; follow membuka satu huruf.
-- Power-up: reveal a letter, tambah waktu, double points, letter in every word, spotlight, dan galaxy round.
+- Power-up: reveal, tambah waktu, double points, all letters, spotlight, dan Galaxy Round.
 
 ## Alamat aplikasi
 
@@ -20,26 +20,26 @@ https://word-galaxy-live-2f0466a7.enzonic.dev/
 
 ## File utama
 
-- `index.html`: antarmuka dan logika game di browser.
-- `main.py`: aplikasi FastAPI yang menyajikan halaman game dan memasang bridge di jalur `/bridge`.
-- `bridge.py`: endpoint WebSocket dan penerima event TikTok LIVE menggunakan library pihak ketiga TikTokLive.
+- `index.html`: antarmuka dan logika game.
+- `main.py`: aplikasi FastAPI yang menyajikan game dan memasang bridge di jalur `/bridge`.
+- `bridge.py`: WebSocket bridge berbasis TikTokLive.
 - `requirements.txt`: dependensi Python.
-- `.github/workflows/pages.yml`: workflow publikasi GitHub Pages.
+- `.github/workflows/pages.yml`: workflow publikasi GitHub Pages untuk situs statis.
 
 ## Koneksi TikTok LIVE
 
-Koneksi LIVE belum dapat dianggap aktif hanya karena halaman game berhasil diterbitkan. Bridge memerlukan proses Python yang terus berjalan dan dukungan koneksi WebSocket. Hosting serverless yang hanya menjalankan fungsi HTTP tidak otomatis memenuhi kebutuhan ini.
+Halaman game yang berhasil diterbitkan tidak otomatis berarti koneksi TikTok LIVE sudah aktif. Bridge membutuhkan proses Python yang terus berjalan dan hosting yang mendukung WebSocket.
 
-Jika bridge dijalankan sebagai layanan terpisah, gunakan alamat WebSocket layanan tersebut dengan jalur `/ws`, lalu masukkan username host TikTok tanpa tanda `@` pada halaman game. Jika bridge dipasang di aplikasi FastAPI yang sama, jalurnya adalah `/bridge/ws`.
+Jika bridge dipasang bersama aplikasi FastAPI, endpoint-nya adalah `/bridge/ws`. Jika bridge dijalankan sebagai layanan terpisah, endpoint-nya adalah `/ws`. Masukkan username host TikTok tanpa tanda `@` pada halaman game.
 
-Library TikTokLive merupakan integrasi pihak ketiga dan kompatibilitasnya dapat berubah. Pengujian event komentar, like, gift, dan follow harus dilakukan saat akun host benar-benar sedang LIVE. Jangan pernah memasukkan password, OTP, cookie, atau token akun ke aplikasi ini.
+Integrasi TikTokLive adalah integrasi pihak ketiga dan kompatibilitasnya dapat berubah. Event komentar, like, gift, dan follow masih perlu diuji saat akun host benar-benar sedang LIVE. Jangan pernah memasukkan password, OTP, cookie, atau token akun ke aplikasi ini.
 
 ## Batasan yang diketahui
 
-- Papan skor saat ini hanya tersimpan dalam memori halaman/browser; belum tersinkron antarpengguna atau antarperangkat.
-- Data jawaban dan kategori saat ini ditentukan di dalam `index.html`.
-- Koneksi LIVE belum diverifikasi pada domain produksi.
-- Tampilan ini merupakan implementasi independen berdasarkan referensi visual, bukan salinan resmi atau produk resmi TikTok.
+- Papan skor saat ini bersifat lokal di browser; belum tersinkron antarperangkat atau antarpenonton.
+- Event gift diterima oleh bridge, tetapi belum digunakan sebagai mekanisme penilaian game.
+- Koneksi TikTok LIVE dan runtime Enzonic belum diverifikasi pada domain produksi.
+- GitHub Pages hanya menerbitkan halaman statis; workflow tersebut tidak menjalankan server Python/WebSocket.
 
 ## Menjalankan secara lokal
 
@@ -48,4 +48,4 @@ pip install -r requirements.txt
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Buka `http://localhost:8000`. Untuk menjalankan bridge di aplikasi yang sama, gunakan jalur WebSocket `ws://localhost:8000/bridge/ws`.
+Buka `http://localhost:8000`. Untuk bridge yang dipasang pada aplikasi yang sama, gunakan `ws://localhost:8000/bridge/ws`.
