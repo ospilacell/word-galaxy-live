@@ -96,12 +96,15 @@ async def live_socket(ws: WebSocket):
                 {receive_task, client_task},
                 return_when=asyncio.FIRST_COMPLETED,
             )
+            if receive_task in done:
+                # Propagate WebSocketDisconnect into the cleanup handler.
+                await receive_task
+            if client_task in done:
+                break
             if receive_task in pending:
                 receive_task.cancel()
                 with suppress(asyncio.CancelledError, Exception):
                     await receive_task
-            if client_task in done:
-                break
 
     except WebSocketDisconnect:
         pass
