@@ -1,8 +1,9 @@
-name: Deploy Word Galaxy LIVE to GitHub Pages
+# Legacy static preview workflow.
+# Production is hosted on Enzonic (FastAPI + persistent WebSocket bridge).
+# Keep this manual-only so it cannot be mistaken for or interfere with production deploys.
+name: Legacy GitHub Pages Preview
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-preview
   cancel-in-progress: true
 
 jobs:
@@ -25,10 +26,10 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload site artifact
+      - name: Upload static preview
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Deploy
+      - name: Deploy preview
         id: deployment
         uses: actions/deploy-pages@v4
