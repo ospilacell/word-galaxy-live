@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import pg from "pg";
 import { WebSocketServer, WebSocket } from "ws";
 import { TikTokLiveConnection, WebcastEvent } from "tiktok-live-connector";
+import { normalizeTikTokEvent } from "./lib/live-events.mjs";
 
 const { Pool } = pg;
 const PORT = Number(process.env.PORT || 8000);
@@ -196,28 +197,10 @@ wss.on("connection", (ws) => {
     wsSend(ws, { type: "status", state: "connecting", message: "Menghubungkan ke LIVE @" + username });
     connection = new TikTokLiveConnection(username, { processInitialData: false });
 
-    connection.on(WebcastEvent.CHAT, (event) => wsSend(ws, {
-      type: "comment",
-      username: cleanText(event.user?.displayId || username, 50),
-      nickname: cleanText(event.user?.nickname || event.user?.displayId || username, 60),
-      comment: cleanText(event.content, 500)
-    }));
-    connection.on(WebcastEvent.LIKE, (event) => wsSend(ws, {
-      type: "like",
-      nickname: cleanText(event.user?.nickname || event.user?.displayId || username, 60),
-      count: Math.max(1, Number(event.count) || 1)
-    }));
-    connection.on(WebcastEvent.GIFT, (event) => wsSend(ws, {
-      type: "gift",
-      nickname: cleanText(event.user?.nickname || event.user?.displayId || username, 60),
-      gift: cleanText(event.gift?.name || event.giftId || "Gift", 80),
-      count: Math.max(1, Number(event.repeatCount) || 1),
-      diamond_count: Math.max(0, Number(event.gift?.diamondCount) || 0)
-    }));
-    connection.on(WebcastEvent.FOLLOW, (event) => wsSend(ws, {
-      type: "follow",
-      nickname: cleanText(event.user?.nickname || event.user?.displayId || username, 60)
-    }));
+    connection.on(WebcastEvent.CHAT, (event) => wsSend(ws, normalizeTikTokEvent("comment", event, username)));
+    connection.on(WebcastEvent.LIKE, (event) => wsSend(ws, normalizeTikTokEvent("like", event, username)));
+    connection.on(WebcastEvent.GIFT, (event) => wsSend(ws, normalizeTikTokEvent("gift", event, username)));
+    connection.on(WebcastEvent.FOLLOW, (event) => wsSend(ws, normalizeTikTokEvent("follow", event, username)));
     connection.on("error", (error) => wsSend(ws, {
       type: "status", state: "error", message: "TikTok LIVE: " + cleanText(error?.message || "koneksi gagal", 120)
     }));
