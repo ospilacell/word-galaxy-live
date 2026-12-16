@@ -17,7 +17,7 @@ Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 - Animasi visual ringan dengan dukungan preferensi reduced motion.
 - Skor sesi ditampilkan lokal pada browser; setiap jawaban benar dikirim ke API leaderboard server.
 - API skor: `POST /api/scores`; leaderboard: `GET /api/leaderboard`.
-- PostgreSQL Enzonic sudah dihubungkan ke proyek; aplikasi memakai PostgreSQL ketika `DATABASE_URL` tersedia, dan SQLite hanya menjadi fallback untuk pengujian/pengembangan lokal.
+- PostgreSQL Enzonic sudah dihubungkan ke proyek; aplikasi memakai PostgreSQL ketika `DATABASE_URL` tersedia. SQLite hanya dipakai bila `WGL_SQLITE_PATH` secara eksplisit diatur untuk pengujian/pengembangan lokal; tidak ada fallback otomatis.
 
 ## Hosting dan deployment
 
@@ -45,12 +45,12 @@ Jangan mengganti domain produksi tanpa persetujuan pemilik proyek.
 
 - Commit `89862bd` menambahkan pengujian integrasi terhadap PostgreSQL 17 sungguhan di layanan database sementara GitHub Actions.
 - Workflow `Word Galaxy LIVE Quality Checks` untuk commit tersebut selesai dengan status **success**. Pemeriksaan mencakup kompilasi Python, smoke test FastAPI, integrasi PostgreSQL, dan sintaks JavaScript browser.
-- Pengujian CI membuktikan alur kode terhadap PostgreSQL pada lingkungan CI; pengujian itu **bukan** bukti bahwa endpoint produksi Enzonic sudah berhasil tersambung. Validasi produksi tetap dilakukan melalui `GET /health/ready`, pengiriman skor, lalu pembacaan leaderboard dan MVP.
+- Pengujian CI membuktikan alur kode terhadap PostgreSQL pada lingkungan CI; pengujian itu **bukan** bukti bahwa endpoint produksi Enzonic sudah berhasil tersambung. Validasi produksi tetap dilakukan melalui `GET /health/ready`, pengiriman skor, lalu pembacaan leaderboard dan MVP. Run terbaru untuk commit `424eb0f` juga lulus seluruh langkah CI.
 - Setelah setiap perubahan pada branch `main`, Enzonic perlu menyelesaikan deployment baru sebelum kode terbaru dianggap aktif di domain produksi.
 
 ## Database dan leaderboard
 
-Database PostgreSQL Enzonic sudah terhubung ke proyek dan Enzonic menyediakan variabel koneksi `DATABASE_URL` serta `DATABASE_URL_UNPOOLED`. Driver psycopg 3 sudah tercantum di `requirements.txt`. Aplikasi memakai PostgreSQL ketika `DATABASE_URL` tersedia; tabel `player_scores` dibuat otomatis saat API skor pertama kali dipakai. Tanpa `DATABASE_URL`, aplikasi memakai SQLite lokal (`word_galaxy.db`), yang hanya cocok untuk pengembangan/pengujian.
+Database PostgreSQL Enzonic sudah terhubung ke proyek dan Enzonic menyediakan variabel koneksi `DATABASE_URL` serta `DATABASE_URL_UNPOOLED`. Driver psycopg 3 sudah tercantum di `requirements.txt`. Aplikasi memakai PostgreSQL ketika `DATABASE_URL` tersedia; tabel `player_scores` dibuat otomatis saat API skor pertama kali dipakai. Tanpa `DATABASE_URL`, aplikasi tidak diam-diam membuat database SQLite sementara. SQLite hanya dapat digunakan jika `WGL_SQLITE_PATH` diatur secara eksplisit; konfigurasi produksi yang kehilangan `DATABASE_URL` akan gagal dengan HTTP 503 agar data tidak tersimpan ke filesystem sementara.
 
 Endpoint yang disediakan: `GET /health/ready` untuk memeriksa koneksi penyimpanan, `POST /api/scores` untuk menyimpan skor, `GET /api/leaderboard` untuk papan peringkat global, dan `GET /api/mvp` untuk Global MVP. Koneksi database aktif di panel Enzonic; keberhasilan seluruh alur simpan-baca skor tetap harus dibuktikan melalui pengujian endpoint aplikasi.
 
