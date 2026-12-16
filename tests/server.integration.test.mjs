@@ -88,11 +88,12 @@ test("WebSocket bridge validates the initial TikTok connection message", async (
   const socket = new WebSocket(`ws://127.0.0.1:${port}/bridge/ws`);
   await once(socket, "open");
   const messagePromise = once(socket, "message");
+  const closePromise = once(socket, "close");
   socket.send(JSON.stringify({ type: "connect", username: "invalid user" }));
   const [raw] = await messagePromise;
   const message = JSON.parse(raw.toString());
   assert.equal(message.type, "status");
   assert.equal(message.state, "error");
-  const [code] = await once(socket, "close");
+  const [code] = await closePromise;
   assert.equal(code, 1008);
 });
