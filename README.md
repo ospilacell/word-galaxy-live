@@ -60,6 +60,8 @@ Halaman game yang berhasil diterbitkan tidak otomatis berarti koneksi TikTok LIV
 
 Kode bridge tersedia pada `bridge.py` dan dipasang di jalur `/bridge/ws` dalam aplikasi FastAPI. Namun, koneksi WebSocket persisten harus dijalankan melalui layanan Enzonic mode Server, bukan diasumsikan tersedia pada deployment Functions. Halaman game otomatis membentuk alamat bridge aman dari domain yang sedang dibuka (`wss://<domain>/bridge/ws` pada HTTPS), sehingga tidak perlu menyalin URL bridge secara manual. Masukkan username host TikTok tanpa tanda `@`. Bridge hanya akan aktif bila domain tersebut dilayani oleh Enzonic Server Mode yang mendukung WebSocket persisten.
 
+Browser kini mencoba menyambung ulang setelah koneksi terputus dengan jeda bertahap (maksimum 30 detik), dan tombol Disconnect membatalkan percobaan ulang. Bridge menutup sesi browser ketika koneksi TikTok berakhir atau gagal agar mekanisme reconnect di browser dapat bekerja. Error autentikasi/konfigurasi WebSocket (kode kebijakan 1008) tidak diulang otomatis; periksa username dan konfigurasi terlebih dahulu.
+
 Integrasi TikTokLive adalah integrasi pihak ketiga, bukan API resmi TikTok, dan kompatibilitasnya dapat berubah. Event komentar, like, gift, dan follow masih harus diuji saat akun host benar-benar sedang LIVE. Jangan pernah memasukkan password, OTP, cookie, atau token akun ke aplikasi ini.
 
 ## Batasan yang diketahui dan belum selesai
