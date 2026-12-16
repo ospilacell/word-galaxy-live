@@ -176,6 +176,13 @@ class AppSmokeTests(unittest.TestCase):
         self.assertIn('function showResult(all){sfx("end");let arr=Object.entries(roundScores)', html)
 
 
+    def test_global_leaderboard_ignores_stale_refresh_responses(self):
+        html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+        self.assertIn("let globalBoardRequest=0;", html)
+        self.assertIn("const requestId=++globalBoardRequest;", html)
+        self.assertIn("if(requestId!==globalBoardRequest)return;", html)
+        self.assertIn("if(requestId===globalBoardRequest)board.textContent", html)
+
     def test_mvp_stays_in_sync_with_leaderboard_after_new_scores(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {
