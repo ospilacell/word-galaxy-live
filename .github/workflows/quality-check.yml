@@ -41,7 +41,7 @@ jobs:
           pip install -r requirements.txt httpx
 
       - name: Compile Python files
-        run: python -m compileall -q main.py bridge.py tests
+        run: python -m compileall -q main.py bridge.py server.py tests
 
       - name: Run FastAPI smoke tests
         run: python -m unittest discover -s tests -v
