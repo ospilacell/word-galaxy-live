@@ -42,7 +42,7 @@ class AppSmokeTests(unittest.TestCase):
     def test_bridge_error_status_is_preserved_after_socket_close(self):
         html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
         self.assertIn("closeMessage=d.message", html)
-        self.assertIn('closeMessage||"Disconnected"', html)
+        self.assertIn('Koneksi LIVE terputus.', html)
 
     def test_live_websocket_reconnect_uses_backoff_and_manual_disconnect_cancels_it(self):
         html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
@@ -224,7 +224,7 @@ class AppSmokeTests(unittest.TestCase):
         self.assertIn("Server Mode", html)
         self.assertIn("window.clearTimeout(connectTimer)", html)
         self.assertIn('closeMessage="Koneksi timeout.', html)
-        self.assertIn('closeMessage||"Disconnected"', html)
+        self.assertIn('Koneksi LIVE terputus.', html)
 
 
 if __name__ == "__main__":
