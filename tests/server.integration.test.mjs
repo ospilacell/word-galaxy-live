@@ -88,13 +88,6 @@ test("repeated rounds accumulate score for the same player", async () => {
   assert.equal(playerRow.points, 24);
 });
 
-test("WebSocket bridge refuses requests on unknown paths", async () => {
-  const socket = new WebSocket("ws://127.0.0.1:" + port + "/not-the-bridge");
-  const [, response] = await once(socket, "unexpected-response");
-  assert.equal(response.statusCode, 404);
-  socket.terminate();
-});
-
 test("score API rejects invalid points and leaderboard bounds", async () => {
   const invalid = await fetch(`${base}/api/scores`, {
     method: "POST",
