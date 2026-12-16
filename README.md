@@ -23,21 +23,23 @@ Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 
 Enzonic adalah satu-satunya target hosting produksi yang dipilih untuk proyek ini. Konfigurasi deployment Render yang lama telah dihapus agar tidak membingungkan alur rilis. GitHub Pages hanya tersedia sebagai pratinjau manual dan tidak digunakan untuk produksi.
 
-Deployment web saat ini berjalan dalam mode Functions untuk halaman dan API. Mode ini tidak boleh dianggap sebagai bukti bahwa koneksi WebSocket TikTok LIVE berjalan terus-menerus. Bridge LIVE membutuhkan layanan Enzonic mode Server yang mendukung WebSocket persisten.
+Runtime produksi diarahkan ke satu server Node.js agar halaman, API PostgreSQL, dan WebSocket TikTok LIVE memakai domain serta proyek Enzonic yang sama. Enzonic mendeteksi server dari skrip `start` pada `package.json`; pengaturan Framework preset proyek harus diubah dari FastAPI menjadi Node.js sebelum deploy.
 
-### Pengaturan Enzonic Server Mode
+### Pengaturan Enzonic untuk satu server
 
-Untuk mengaktifkan WebSocket TikTok LIVE pada domain produksi yang sama:
+Produksi tetap memakai proyek, domain, dan database PostgreSQL yang sudah ada. Tidak perlu membuat proyek bridge kedua atau mengganti domain.
 
-1. Buka proyek `word-galaxy-live` di Enzonic Deploy.
-2. Ubah mode runtime/deployment dari **Functions** menjadi **Server Mode**. Jangan membuat proyek atau domain produksi baru.
-3. Gunakan branch `main`, root direktori `./`, dan perintah startup `python server.py` (entry point yang tersedia di repositori).
-4. Pastikan dependensi dari `requirements.txt` terpasang dan variabel database `DATABASE_URL` tetap tersedia pada environment produksi. Jangan menghapus atau mengganti database PostgreSQL yang sudah terhubung.
-5. Deploy ulang, lalu periksa `/health/ready` dan `/bridge/`. Setelah keduanya merespons, uji WebSocket `/bridge/ws` sebelum menguji akun host yang sedang LIVE.
+1. Pada proyek Enzonic `word-galaxy-live`, ubah **Framework preset** dari `FastAPI` menjadi `Node.js`. Builder Enzonic mendeteksi server Node.js dari `package.json` yang memiliki skrip `start`.
+2. Pertahankan branch `main` dan root directory `./`.
+3. Install command: `npm install`.
+4. Build command: kosong / `none`; output directory: kosong / tidak diperlukan.
+5. Pastikan Node.js 22 dipilih jika pengaturan versinya tersedia.
+6. Jangan menghapus atau mengganti variabel database `DATABASE_URL`. `DATABASE_URL_UNPOOLED` boleh tetap ada; aplikasi memakai `DATABASE_URL`.
+7. Deploy ulang proyek yang sama. Server akan mendengarkan port dari variabel `PORT`, melayani halaman game, API skor, dan WebSocket di `/bridge/ws`.
 
-Server Mode pada paket gratis Enzonic Deploy menyediakan satu instance dengan memori 512 MB dan dapat tidur setelah 15 menit tanpa aktivitas; permintaan berikutnya membangunkannya kembali. Artinya, koneksi LIVE yang sedang berjalan dapat terputus saat instance tidur. Untuk penggunaan siaran yang membutuhkan koneksi tanpa jeda, periksa batas paket dan kebijakan uptime yang berlaku di panel Enzonic.
+Server mode dipilih otomatis oleh builder dari jenis aplikasi. Tidak ada tombol terpisah yang perlu dicari. Dokumentasi Enzonic menyatakan server Node.js dengan skrip start berjalan sebagai Server, sedangkan FastAPI berjalan sebagai Functions. Paket gratis Server Mode memiliki satu instance 512 MB dan tidur setelah 15 menit tanpa aktivitas; koneksi LIVE yang sedang aktif dapat terputus saat instance tidur.
 
-**Penting:** jangan mengubah domain produksi, menghapus resource PostgreSQL, atau membuat database baru saat mengganti mode. Perubahan mode runtime harus dilakukan pada proyek produksi yang sudah ada.
+**Jangan** membuat ulang proyek, mengganti domain produksi, menghapus database PostgreSQL, atau mengubah kredensial database. Setelah deployment baru siap, uji `GET /health/ready`, kirim satu skor percobaan, lalu periksa `GET /api/leaderboard` dan `GET /api/mvp`. Uji koneksi LIVE hanya ketika host memang sedang siaran.
 
 ## Alamat produksi
 
@@ -49,9 +51,9 @@ Jangan mengganti domain produksi tanpa persetujuan pemilik proyek.
 ## File utama
 
 - `index.html`: antarmuka dan logika game.
-- `main.py`: aplikasi FastAPI yang menyajikan game dan memasang bridge di jalur `/bridge`.
-- `bridge.py`: WebSocket bridge berbasis pustaka pihak ketiga TikTokLive.
-- `requirements.txt`: dependensi Python.
+- `server.mjs`: server produksi Node.js yang menyajikan game, API PostgreSQL, dan WebSocket TikTok LIVE pada domain yang sama.
+- `package.json`: skrip start dan dependensi runtime produksi.
+- `main.py`, `bridge.py`, `score_store.py`, `requirements.txt`: implementasi Python yang dipertahankan untuk pengembangan lokal dan pengujian kompatibilitas.
 - `.github/workflows/quality-check.yml`: pemeriksaan otomatis Python, FastAPI, dan JavaScript.
 - `.github/workflows/pages.yml`: pratinjau GitHub Pages manual saja; bukan hosting produksi.
 
@@ -82,8 +84,8 @@ Integrasi TikTokLive adalah integrasi pihak ketiga, bukan API resmi TikTok, dan 
 
 - MVP pada layar hasil dihitung lokal berdasarkan poin yang diperoleh setiap pemain pada ronde yang baru selesai; ini berbeda dari Global MVP sepanjang waktu.
 - Global MVP dan papan peringkat global mengambil agregat poin dari API server, tetapi baru persisten lintas perangkat setelah PostgreSQL Enzonic terpasang.
-- Koneksi TikTok LIVE dan runtime WebSocket belum diverifikasi melalui sesi LIVE nyata.
-- Deployment halaman/API dalam mode Functions tidak membuktikan proses bridge Python berjalan; bridge memerlukan layanan Server yang mendukung WebSocket persisten.
+- Koneksi TikTok LIVE dan runtime WebSocket belum diverifikasi melalui sesi LIVE nyata. Server Node.js sudah disiapkan di repositori, tetapi runtime produksi baru aktif setelah Enzonic selesai membangun deployment terbaru.
+- Deployment sebelumnya yang terdeteksi sebagai FastAPI Functions tidak menyediakan WebSocket persisten; deploy terbaru harus memakai preset Node.js agar satu server menangani halaman, API, dan WebSocket.
 - Alur tulis-baca leaderboard perlu dites melalui API aplikasi meskipun database sudah aktif dan terhubung di Enzonic.
 - Audio dan animasi sudah ditambahkan di kode, tetapi belum diuji lintas perangkat dan browser secara menyeluruh.
 
