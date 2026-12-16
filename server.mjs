@@ -48,7 +48,11 @@ async function readJson(req, maxBytes = 16384) {
     if (size > maxBytes) throw new Error("Request body too large");
     chunks.push(chunk);
   }
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw new Error("Invalid JSON");
+  }
 }
 function cleanText(value, max) {
   return String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max);
@@ -122,8 +126,10 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 404, { detail: "Not found" });
   } catch (error) {
     console.error("Request failed:", error?.message || error);
-    const status = error?.message === "Request body too large" ? 413 : 503;
-    sendJson(res, status, { detail: status === 413 ? "Request body too large" : "Service temporarily unavailable" });
+    const status = error?.message === "Request body too large" ? 413
+      : error?.message === "Invalid JSON" ? 400 : 503;
+    sendJson(res, status, { detail: status === 413 ? "Request body too large"
+      : status === 400 ? "Invalid JSON body" : "Service temporarily unavailable" });
   }
 });
 
