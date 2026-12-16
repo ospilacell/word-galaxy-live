@@ -30,6 +30,15 @@ class AppSmokeTests(unittest.TestCase):
         self.assertIn('wss://domain-produksi/bridge/ws', html)
         self.assertIn('Enzonic Server Mode', html)
 
+    def test_persistent_server_entrypoint_and_procfile_are_present(self):
+        root = Path(__file__).resolve().parents[1]
+        procfile = (root / "Procfile").read_text(encoding="utf-8").strip()
+        server = (root / "server.py").read_text(encoding="utf-8")
+        self.assertEqual(procfile, "web: python server.py")
+        self.assertIn('os.environ.get("PORT", "8000")', server)
+        self.assertIn('"main:app"', server)
+        self.assertIn('host="0.0.0.0"', server)
+
     def test_bridge_health(self):
         response = self.client.get("/bridge/")
         self.assertEqual(response.status_code, 200)
