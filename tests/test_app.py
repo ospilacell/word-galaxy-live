@@ -207,6 +207,8 @@ class AppSmokeTests(unittest.TestCase):
         self.assertIn("Koneksi timeout", html)
         self.assertIn("Server Mode", html)
         self.assertIn("window.clearTimeout(connectTimer)", html)
+        self.assertIn('closeMessage="Koneksi timeout.', html)
+        self.assertIn('closeMessage||"Disconnected"', html)
 
 
 if __name__ == "__main__":
