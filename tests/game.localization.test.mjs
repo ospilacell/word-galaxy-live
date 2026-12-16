@@ -28,3 +28,8 @@ test("local reset clears only browser scores and leaves global API untouched", (
   assert.match(html, /Skor simulasi lokal berhasil diatur ulang/);
   assert.match(html, /Skor LIVE pada papan global tidak akan terhapus/);
 });
+
+test("repeated LIVE gifts reveal letters according to their repeat count", () => {
+  assert.match(html, /giftCount=Math\.min\(80,Math\.max\(1,Math\.floor\(Number\(d\.count\)\|\|1\)\)\)/);
+  assert.match(html, /while\(revealed<giftCount&&revealOne\(\)\)revealed\+\+/);
+});
