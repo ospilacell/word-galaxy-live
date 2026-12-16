@@ -111,3 +111,39 @@ test("WebSocket bridge validates the initial TikTok connection message", async (
   const [code] = await closePromise;
   assert.equal(code, 1008);
 });
+
+
+test("health endpoint stays available without exposing database details", async () => {
+  const response = await fetch(`${base}/health`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, service: "Word Galaxy LIVE" });
+});
+
+test("WebSocket bridge rejects requests outside its dedicated path", async () => {
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/not-the-bridge`);
+  const [error] = await once(socket, "error");
+  assert.match(error.message, /Unexpected server response: 404/);
+});
+
+test("WebSocket bridge rejects untrusted browser origins", async () => {
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/bridge/ws`, {
+    headers: { Origin: "https://untrusted.example" }
+  });
+  const [error] = await once(socket, "error");
+  assert.match(error.message, /Unexpected server response: 403/);
+});
+
+test("WebSocket bridge reports malformed configuration and closes cleanly", async () => {
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/bridge/ws`);
+  await once(socket, "open");
+  const messagePromise = once(socket, "message");
+  const closePromise = once(socket, "close");
+  socket.send("{not-json");
+  const [raw] = await messagePromise;
+  const message = JSON.parse(raw.toString());
+  assert.equal(message.type, "status");
+  assert.equal(message.state, "error");
+  assert.match(message.message, /Format konfigurasi tidak valid/);
+  const [code] = await closePromise;
+  assert.equal(code, 1008);
+});
