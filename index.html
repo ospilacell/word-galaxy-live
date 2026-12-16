@@ -353,6 +353,30 @@ body:before{opacity:.2;background-size:44px 44px}
  .btn,.answerCard{transition:none}
 }
 
+
+/* Final polish: stronger hierarchy, tactile controls, and narrow-screen readability */
+.btn{border:1px solid rgba(107,225,255,.38);background:linear-gradient(180deg,rgba(54,68,139,.9),rgba(25,23,73,.96));box-shadow:0 4px 0 rgba(5,4,30,.55),inset 0 1px rgba(255,255,255,.09);font-weight:800;letter-spacing:.2px;transition:transform .16s ease,filter .16s ease,border-color .16s ease}
+.btn:hover:not(:disabled){filter:brightness(1.18);border-color:var(--cyan);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(5,4,30,.55)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.panel{border-color:rgba(112,103,190,.72);box-shadow:0 16px 42px rgba(2,1,20,.32),inset 0 1px rgba(255,255,255,.055)}
+.hudbox{background:linear-gradient(145deg,rgba(37,34,91,.96),rgba(17,15,55,.96));border-color:rgba(102,222,255,.25)}
+.category{background:linear-gradient(135deg,rgba(23,35,91,.92),rgba(47,19,83,.9));border:1px solid rgba(91,225,255,.25);border-radius:16px}
+.answerCard{background:linear-gradient(145deg,rgba(36,33,91,.96),rgba(19,17,58,.98));border:1px solid rgba(109,100,188,.55);box-shadow:0 5px 16px rgba(0,0,0,.2)}
+.answerCard.found{border-color:rgba(69,232,197,.75);box-shadow:0 0 18px rgba(69,232,197,.13)}
+.hintbar{border:1px solid rgba(244,90,196,.32);background:linear-gradient(90deg,rgba(77,31,104,.7),rgba(29,33,91,.72));border-radius:12px}
+.liveStatus{border-radius:12px;background:rgba(9,8,37,.55);padding:10px;border:1px solid rgba(105,222,255,.18)}
+.activity{border:1px solid rgba(105,222,255,.16);border-radius:12px}
+.footer{opacity:.82;letter-spacing:.5px}
+@media(max-width:480px){
+ .headActions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .headActions .btn{min-height:42px}
+ .hudbox{min-width:0}
+ .answerCard .word{overflow-wrap:anywhere}
+ .mobileExtras>summary{min-height:44px;display:flex;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+
 </style></head>
 <body><div class="shell">
 <header class="head"><div><div class="brand">WORD <span>GALAXY</span></div><div class="tag">TANTANGAN KATA TIKTOK LIVE</div></div><div class="headActions"><button class="btn" id="soundToggle" type="button" aria-pressed="true" title="Matikan atau nyalakan efek suara">🔊 SUARA AKTIF</button><button class="btn" id="start">▶ MULAI GAME</button></div></header>
