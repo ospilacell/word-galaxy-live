@@ -58,7 +58,7 @@ Endpoint yang disediakan: `GET /health/ready` untuk memeriksa koneksi penyimpana
 
 Halaman game yang berhasil diterbitkan tidak otomatis berarti koneksi TikTok LIVE sudah aktif. Bridge membutuhkan proses Python yang terus berjalan dan hosting yang mendukung WebSocket persisten.
 
-Kode bridge tersedia pada `bridge.py` dan dipasang di jalur `/bridge/ws` dalam aplikasi FastAPI. Namun, koneksi WebSocket persisten harus dijalankan melalui layanan Enzonic mode Server, bukan diasumsikan tersedia pada deployment Functions. Halaman game sekarang meminta alamat bridge aman `wss://` yang aktif; masukkan username host TikTok tanpa tanda `@`.
+Kode bridge tersedia pada `bridge.py` dan dipasang di jalur `/bridge/ws` dalam aplikasi FastAPI. Namun, koneksi WebSocket persisten harus dijalankan melalui layanan Enzonic mode Server, bukan diasumsikan tersedia pada deployment Functions. Halaman game otomatis membentuk alamat bridge aman dari domain yang sedang dibuka (`wss://<domain>/bridge/ws` pada HTTPS), sehingga tidak perlu menyalin URL bridge secara manual. Masukkan username host TikTok tanpa tanda `@`. Bridge hanya akan aktif bila domain tersebut dilayani oleh Enzonic Server Mode yang mendukung WebSocket persisten.
 
 Integrasi TikTokLive adalah integrasi pihak ketiga, bukan API resmi TikTok, dan kompatibilitasnya dapat berubah. Event komentar, like, gift, dan follow masih harus diuji saat akun host benar-benar sedang LIVE. Jangan pernah memasukkan password, OTP, cookie, atau token akun ke aplikasi ini.
 
