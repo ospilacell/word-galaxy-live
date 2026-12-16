@@ -23,21 +23,21 @@ Game tebak kata interaktif untuk dimainkan bersama penonton siaran langsung.
 
 Enzonic adalah satu-satunya target hosting produksi yang dipilih untuk proyek ini. Konfigurasi deployment Render yang lama telah dihapus agar tidak membingungkan alur rilis. GitHub Pages hanya tersedia sebagai pratinjau manual dan tidak digunakan untuk produksi.
 
-Runtime produksi diarahkan ke satu server Node.js agar halaman, API PostgreSQL, dan WebSocket TikTok LIVE memakai domain serta proyek Enzonic yang sama. Enzonic mendeteksi server dari skrip `start` pada `package.json`; pengaturan Framework preset proyek harus diubah dari FastAPI menjadi Node.js sebelum deploy.
+Runtime produksi diarahkan ke satu server Node.js agar halaman, API PostgreSQL, dan WebSocket TikTok LIVE memakai domain serta proyek Enzonic yang sama. `package.json` sekarang menyatakan tiga sinyal runtime secara eksplisit: `main: server.mjs`, `scripts.start: node server.mjs`, dan `engines.node: 22.x`. Tidak ada folder `api/` di root repository yang dapat memicu deteksi Node Functions. Enzonic mendokumentasikan bahwa server Node dengan start script dijalankan sebagai Server; FastAPI dijalankan sebagai Functions.
 
 ### Pengaturan Enzonic untuk satu server
 
 Produksi tetap memakai proyek, domain, dan database PostgreSQL yang sudah ada. Tidak perlu membuat proyek bridge kedua atau mengganti domain.
 
-1. Pada proyek Enzonic `word-galaxy-live`, ubah **Framework preset** dari `FastAPI` menjadi `Node.js`. Builder Enzonic mendeteksi server Node.js dari `package.json` yang memiliki skrip `start`.
+1. Pada proyek Enzonic `word-galaxy-live`, pilih **Framework preset: Node.js** (bukan FastAPI). `package.json` menandai `server.mjs` sebagai `main` dan memiliki skrip `start` agar deteksi runtime mengarah ke server Node.
 2. Pertahankan branch `main` dan root directory `./`.
 3. Install command: `npm install`.
-4. Build command: kosong / `none`; output directory: kosong / tidak diperlukan.
+4. **Build command: kosong** dan **Output directory: kosong**. Jangan isi `npm run build` atau `dist`: proyek ini tidak memiliki skrip build dan server harus dijalankan dari root repository, bukan dipublikasikan sebagai folder static output.
 5. Pastikan Node.js 22 dipilih jika pengaturan versinya tersedia.
 6. Jangan menghapus atau mengganti variabel database `DATABASE_URL`. `DATABASE_URL_UNPOOLED` boleh tetap ada; aplikasi memakai `DATABASE_URL`.
 7. Deploy ulang proyek yang sama. Server akan mendengarkan port dari variabel `PORT`, melayani halaman game, API skor, dan WebSocket di `/bridge/ws`.
 
-Server mode dipilih otomatis oleh builder dari jenis aplikasi. Tidak ada tombol terpisah yang perlu dicari. Dokumentasi Enzonic menyatakan server Node.js dengan skrip start berjalan sebagai Server, sedangkan FastAPI berjalan sebagai Functions. Paket gratis Server Mode memiliki satu instance 512 MB dan tidur setelah 15 menit tanpa aktivitas; koneksi LIVE yang sedang aktif dapat terputus saat instance tidur.
+Server mode dipilih otomatis oleh builder dari jenis aplikasi; tidak ada tombol Server Mode terpisah. Jika deployment masih menunjukkan `Functions`, periksa build log untuk alasan deteksi dan pastikan deployment memakai commit terbaru, preset Node.js, build kosong, serta output kosong. Jangan menganggap perubahan preset saja cukup. Paket gratis Server Mode memiliki satu instance 512 MB dan tidur setelah 15 menit tanpa aktivitas; koneksi LIVE yang sedang aktif dapat terputus saat instance tidur.
 
 **Jangan** membuat ulang proyek, mengganti domain produksi, menghapus database PostgreSQL, atau mengubah kredensial database. Setelah deployment baru siap, uji `GET /health/ready`, kirim satu skor percobaan, lalu periksa `GET /api/leaderboard` dan `GET /api/mvp`. Uji koneksi LIVE hanya ketika host memang sedang siaran.
 
