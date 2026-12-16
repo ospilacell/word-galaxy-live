@@ -44,6 +44,17 @@ class AppSmokeTests(unittest.TestCase):
         self.assertIn("closeMessage=d.message", html)
         self.assertIn('closeMessage||"Disconnected"', html)
 
+    def test_live_websocket_reconnect_uses_backoff_and_manual_disconnect_cancels_it(self):
+        html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+        self.assertIn("reconnectAttempts=Math.min(reconnectAttempts+1,6)", html)
+        self.assertIn("Math.min(30000,1000*Math.pow(2,reconnectAttempts-1))", html)
+        self.assertIn("reconnectWanted=false", html)
+        self.assertIn("event.code!==1008", html)
+
+    def test_bridge_connection_errors_have_explicit_error_state(self):
+        bridge = (Path(__file__).resolve().parents[1] / "bridge.py").read_text(encoding="utf-8")
+        self.assertIn('"state": "error"', bridge)
+
     def test_bridge_health(self):
         response = self.client.get("/bridge/")
         self.assertEqual(response.status_code, 200)
