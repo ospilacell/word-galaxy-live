@@ -28,7 +28,7 @@ Deployment web saat ini berjalan dalam mode Functions untuk halaman dan API. Mod
 ## Alamat produksi
 
 Alamat produksi yang harus dipertahankan:
-https://word-galaxy-live-2f0466a7.enzonic.dev/
+https://word-galaxy-live.enzonic.dev/
 
 Jangan mengganti domain produksi tanpa persetujuan pemilik proyek.
 
