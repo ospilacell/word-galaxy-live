@@ -49,6 +49,7 @@ async def submit_score(event: ScoreEvent):
     try:
         record_score(player, event.points, event.category, event.answer)
     except Exception:
+        log.exception("Score submission failed: score storage unavailable")
         raise HTTPException(status_code=503, detail="Score storage unavailable")
     return {"ok": True, "player": player, "points_added": event.points}
 
@@ -60,6 +61,7 @@ async def global_mvp():
         entries = get_leaderboard(1)
         return {"ok": True, "mvp": entries[0] if entries else None}
     except Exception:
+        log.exception("Global MVP query failed: score storage unavailable")
         raise HTTPException(status_code=503, detail="Score storage unavailable")
 
 
@@ -70,6 +72,7 @@ async def leaderboard(limit: int = 20):
     try:
         return {"ok": True, "entries": get_leaderboard(limit)}
     except Exception:
+        log.exception("Leaderboard query failed: score storage unavailable")
         raise HTTPException(status_code=503, detail="Score storage unavailable")
 
 
