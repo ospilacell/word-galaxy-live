@@ -70,6 +70,8 @@ async def live_socket(ws: WebSocket):
                 "state": "disconnected",
                 "message": "Koneksi LIVE terputus.",
             })
+            with suppress(Exception):
+                await ws.close(code=1012, reason="TikTok LIVE disconnected")
 
         @client.on(CommentEvent)
         async def on_comment(event):
@@ -111,6 +113,8 @@ async def live_socket(ws: WebSocket):
                 log.exception("TikTok LIVE connection failed")
                 with suppress(Exception):
                     await send({"type": "status", "state": "error", "message": "Koneksi LIVE gagal: " + str(exc)[:160]})
+                with suppress(Exception):
+                    await ws.close(code=1012, reason="TikTok LIVE connection failed")
 
         client_task = asyncio.create_task(run_client())
         while not client_task.done():
