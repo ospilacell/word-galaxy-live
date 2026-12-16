@@ -278,13 +278,14 @@ async function syncGlobalScore(name,points,answer){
   await refreshGlobalBoard();
  }catch(e){const board=$("globalBoard");if(board)board.textContent="Score sync unavailable — check server database connection.";const status=$("status");if(status)status.textContent="Score could not be saved to the global leaderboard."}
 }
+let globalBoardRequest=0;
 async function refreshGlobalBoard(){
  const board=$("globalBoard");if(!board)return;
+ const requestId=++globalBoardRequest;
  try{
   const response=await fetch("/api/leaderboard?limit=10");
   if(!response.ok)throw new Error("Leaderboard unavailable");
   const data=await response.json();
-  board.dataset.loaded="1";
   const rows=data.entries.length?data.entries.map((x,i)=>'<div class="activity-row"><b>'+(i+1)+'. '+escapeHtml(x.player)+'</b><span>'+Number(x.points||0)+' pts</span></div>').join(""):"No scores yet — be the first!";
   let mvpLine="";
   try{
@@ -292,10 +293,19 @@ async function refreshGlobalBoard(){
    if(mr.ok){
     const md=await mr.json();
     if(md.mvp)mvpLine='<div class="activity-row" style="border-color:rgba(255,211,90,.5)"><b>👑 GLOBAL MVP · '+escapeHtml(md.mvp.player)+'</b><span>'+Number(md.mvp.points||0)+' pts</span></div>';
+   }else{
+    mvpLine='<div class="activity-row">Global MVP temporarily unavailable</div>';
    }
-  }catch(e){}
+  }catch(e){
+   mvpLine='<div class="activity-row">Global MVP temporarily unavailable</div>';
+  }
+  // Ignore older responses that finish after a newer leaderboard request.
+  if(requestId!==globalBoardRequest)return;
+  board.dataset.loaded="1";
   board.innerHTML=mvpLine+rows;
- }catch(e){board.textContent="Global leaderboard unavailable — server database connection needs attention."}
+ }catch(e){
+  if(requestId===globalBoardRequest)board.textContent="Global leaderboard unavailable — server database connection needs attention.";
+ }
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 const $=x=>document.getElementById(x),clean=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
