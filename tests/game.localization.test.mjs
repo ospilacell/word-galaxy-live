@@ -33,3 +33,7 @@ test("repeated LIVE gifts reveal letters according to their repeat count", () =>
   assert.match(html, /giftCount=Math\.min\(80,Math\.max\(1,Math\.floor\(Number\(d\.count\)\|\|1\)\)\)/);
   assert.match(html, /while\(revealed<giftCount&&revealOne\(\)\)revealed\+\+/);
 });
+
+test("TikTok like bursts are capped before triggering letter reveals", () => {
+  assert.match(html, /delta=Math\.min\(500,Math\.max\(1,Math\.floor\(Number\(d\.count\)\|\|1\)\)\)/);
+});
