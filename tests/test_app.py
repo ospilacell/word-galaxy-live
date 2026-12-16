@@ -30,14 +30,16 @@ class AppSmokeTests(unittest.TestCase):
         self.assertIn('wss://domain-produksi/bridge/ws', html)
         self.assertIn('Enzonic Server Mode', html)
 
-    def test_persistent_server_entrypoint_and_procfile_are_present(self):
+    def test_persistent_node_server_entrypoint_is_configured(self):
+        import json
+
         root = Path(__file__).resolve().parents[1]
-        procfile = (root / "Procfile").read_text(encoding="utf-8").strip()
-        server = (root / "server.py").read_text(encoding="utf-8")
-        self.assertEqual(procfile, "web: python server.py")
-        self.assertIn('os.environ.get("PORT", "8000")', server)
-        self.assertIn('"main:app"', server)
-        self.assertIn('host="0.0.0.0"', server)
+        package = json.loads((root / "package.json").read_text(encoding="utf-8"))
+        server = (root / "server.mjs").read_text(encoding="utf-8")
+        self.assertEqual(package["scripts"]["start"], "node server.mjs")
+        self.assertIn('process.env.PORT || 8000', server)
+        self.assertIn('new WebSocketServer', server)
+        self.assertIn('"/health/ready"', server)
 
     def test_bridge_error_status_is_preserved_after_socket_close(self):
         html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
