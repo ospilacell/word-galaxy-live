@@ -84,8 +84,16 @@ class AppSmokeTests(unittest.TestCase):
 
     def test_missing_database_url_requires_explicit_local_sqlite(self):
         with patch.dict(os.environ, {"DATABASE_URL": "", "WGL_SQLITE_PATH": ""}):
-            response = self.client.get("/health/ready")
-            self.assertEqual(response.status_code, 503)
+            ready = self.client.get("/health/ready")
+            board = self.client.get("/api/leaderboard")
+            mvp = self.client.get("/api/mvp")
+            score = self.client.post("/api/scores", json={
+                "player": "No Database", "points": 5
+            })
+            self.assertEqual(ready.status_code, 503)
+            self.assertEqual(board.status_code, 503)
+            self.assertEqual(mvp.status_code, 503)
+            self.assertEqual(score.status_code, 503)
 
     def test_invalid_database_url_does_not_fall_back(self):
         with patch.dict(os.environ, {"DATABASE_URL": "mysql://invalid", "WGL_SQLITE_PATH": ":memory:"}):
