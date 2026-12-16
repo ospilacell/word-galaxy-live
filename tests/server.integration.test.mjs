@@ -113,6 +113,25 @@ test("WebSocket bridge validates the initial TikTok connection message", async (
 });
 
 
+
+test("score API returns client errors for malformed and oversized JSON bodies", async () => {
+  const malformed = await fetch(`${base}/api/scores`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{not-json"
+  });
+  assert.equal(malformed.status, 400);
+  assert.deepEqual(await malformed.json(), { detail: "Invalid JSON body" });
+
+  const oversized = await fetch(`${base}/api/scores`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ player: "x".repeat(17000), points: 1 })
+  });
+  assert.equal(oversized.status, 413);
+  assert.deepEqual(await oversized.json(), { detail: "Request body too large" });
+});
+
 test("health endpoint stays available without exposing database details", async () => {
   const response = await fetch(`${base}/health`);
   assert.equal(response.status, 200);
