@@ -575,7 +575,7 @@ function connect(){
     }
    }
    if(d.type==="comment"){let n=d.nickname||d.username||"Viewer";let m=d.comment||"";if(!active&&m.toLowerCase()==="!start")start();else guess(m.replace(/^!/,""),n,"live")}
-   if(d.type==="like"){let delta=Math.max(1,Number(d.count)||1);let before=Math.floor(likes/100);likes+=delta;let after=Math.floor(likes/100);$("likes").textContent=(likes%100)+"/100";$("likeHint").textContent=likes+" likes";$("likebar").style.width=(likes%100)+"%";for(let k=before;k<after;k++)reveal()}
+   if(d.type==="like"){if(!active)return;let delta=Math.max(1,Number(d.count)||1);let before=Math.floor(likes/100);likes+=delta;let after=Math.floor(likes/100);$("likes").textContent=(likes%100)+"/100";$("likeHint").textContent=likes+" likes";$("likebar").style.width=(likes%100)+"%";for(let k=before;k<after;k++)reveal()}
    if(d.type==="follow")reveal();
    if(d.type==="gift"){let giver=d.nickname||"Viewer",giftName=d.gift||"a gift",giftCount=Math.max(1,Number(d.count)||1);log("GIFT",giver+" mengirim "+giftName+(giftCount>1?" ×"+giftCount:""));if(active&&revealOne()){sfx("gift");$("bubble").textContent="🎁 "+giver+" mengirim "+giftName+" — satu huruf terbuka!"}}
   };
