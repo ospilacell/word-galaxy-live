@@ -74,6 +74,27 @@ test("PostgreSQL score writes persist into leaderboard and Global MVP", async ()
   assert.equal(typeof currentMvp.points, "number");
 });
 
+test("repeated rounds accumulate score for the same player", async () => {
+  const secondRound = await fetch(base + "/api/scores", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ player, points: 7, category: "ROUND 2", answer: "PLANET" })
+  });
+  assert.equal(secondRound.status, 201);
+  const board = await fetch(base + "/api/leaderboard?limit=100");
+  const entries = (await board.json()).entries;
+  const playerRow = entries.find((entry) => entry.player === player);
+  assert.ok(playerRow);
+  assert.equal(playerRow.points, 24);
+});
+
+test("WebSocket bridge refuses requests on unknown paths", async () => {
+  const socket = new WebSocket("ws://127.0.0.1:" + port + "/not-the-bridge");
+  const [response] = await once(socket, "unexpected-response");
+  assert.equal(response.statusCode, 404);
+  socket.terminate();
+});
+
 test("score API rejects invalid points and leaderboard bounds", async () => {
   const invalid = await fetch(`${base}/api/scores`, {
     method: "POST",
