@@ -51,8 +51,14 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install Node.js production dependencies
+        run: npm install
+
       - name: Check Node.js server syntax
         run: node --check server.mjs
+
+      - name: Test Node.js production server against PostgreSQL and WebSocket
+        run: npm test
 
       - name: Check inline browser JavaScript syntax
         shell: bash
