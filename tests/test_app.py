@@ -24,6 +24,12 @@ class AppSmokeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json().get("ok"), True)
 
+    def test_server_mode_websocket_uses_same_production_host_by_default(self):
+        html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+        self.assertIn('location.host+"/bridge/ws"', html)
+        self.assertIn('wss://domain-produksi/bridge/ws', html)
+        self.assertIn('layanan Server', html)
+
     def test_bridge_health(self):
         response = self.client.get("/bridge/")
         self.assertEqual(response.status_code, 200)
