@@ -110,7 +110,7 @@ async def live_socket(ws: WebSocket):
             except Exception as exc:
                 log.exception("TikTok LIVE connection failed")
                 with suppress(Exception):
-                    await send({"type": "status", "message": "Koneksi LIVE gagal: " + str(exc)[:160]})
+                    await send({"type": "status", "state": "error", "message": "Koneksi LIVE gagal: " + str(exc)[:160]})
 
         client_task = asyncio.create_task(run_client())
         while not client_task.done():
