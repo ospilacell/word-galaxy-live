@@ -227,10 +227,10 @@ class AppSmokeTests(unittest.TestCase):
     def test_bridge_connection_timeout_explains_server_mode_requirement(self):
         html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
         self.assertIn("12000", html)
-        self.assertIn("Koneksi timeout", html)
+        self.assertIn("Waktu koneksi habis", html)
         self.assertIn("Server Mode", html)
         self.assertIn("window.clearTimeout(connectTimer)", html)
-        self.assertIn('closeMessage="Koneksi timeout.', html)
+        self.assertIn('closeMessage="Waktu koneksi habis.', html)
         self.assertIn('Koneksi LIVE terputus.', html)
 
 
