@@ -39,6 +39,11 @@ class AppSmokeTests(unittest.TestCase):
         self.assertIn('"main:app"', server)
         self.assertIn('host="0.0.0.0"', server)
 
+    def test_bridge_error_status_is_preserved_after_socket_close(self):
+        html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+        self.assertIn("closeMessage=d.message", html)
+        self.assertIn("closeMessage||\\\"Disconnected\\\"", html)
+
     def test_bridge_health(self):
         response = self.client.get("/bridge/")
         self.assertEqual(response.status_code, 200)
