@@ -51,6 +51,11 @@ class AppSmokeTests(unittest.TestCase):
         self.assertIn("reconnectWanted=false", html)
         self.assertIn("event.code!==1008", html)
 
+    def test_tiktok_disconnect_closes_browser_socket_for_reconnect(self):
+        bridge = (Path(__file__).resolve().parents[1] / "bridge.py").read_text(encoding="utf-8")
+        self.assertIn('await ws.close(code=1012, reason="TikTok LIVE disconnected")', bridge)
+        self.assertIn('await ws.close(code=1012, reason="TikTok LIVE connection failed")', bridge)
+
     def test_bridge_connection_errors_have_explicit_error_state(self):
         bridge = (Path(__file__).resolve().parents[1] / "bridge.py").read_text(encoding="utf-8")
         self.assertIn('"state": "error"', bridge)
