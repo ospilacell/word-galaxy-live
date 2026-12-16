@@ -72,22 +72,21 @@ Endpoint yang disediakan: `GET /health/ready` untuk memeriksa koneksi penyimpana
 
 ## Koneksi TikTok LIVE
 
-Halaman game yang berhasil diterbitkan tidak otomatis berarti koneksi TikTok LIVE sudah aktif. Bridge membutuhkan proses Python yang terus berjalan dan hosting yang mendukung WebSocket persisten.
+Runtime produksi saat ini adalah Node.js: `server.mjs` membuat satu HTTP server untuk halaman game, API PostgreSQL, dan WebSocket pada `/bridge/ws`. Skrip `npm start` menjalankan server tersebut dan server bind ke `0.0.0.0` pada port dari `PORT`. File Python `bridge.py` dan FastAPI dipertahankan untuk kompatibilitas/pengembangan; keduanya bukan entrypoint produksi Node.js.
 
-Kode bridge tersedia pada `bridge.py` dan dipasang di jalur `/bridge/ws` dalam aplikasi FastAPI. Namun, koneksi WebSocket persisten harus dijalankan melalui layanan Enzonic mode Server, bukan diasumsikan tersedia pada deployment Functions. Halaman game otomatis membentuk alamat bridge aman dari domain yang sedang dibuka (`wss://<domain>/bridge/ws` pada HTTPS), sehingga tidak perlu menyalin URL bridge secara manual. Masukkan username host TikTok tanpa tanda `@`. Bridge hanya akan aktif bila domain tersebut dilayani oleh Enzonic Server Mode yang mendukung WebSocket persisten.
+Pada Enzonic, aplikasi yang membuka port harus terdeteksi sebagai **Server**, bukan **Functions**. Preset Node.js, skrip `start`, dan listener port harus ada bersama-sama. Setelah deploy baru, periksa build log untuk alasan pemilihan mode dan runtime log untuk baris `Word Galaxy LIVE listening on port ...`. Jika deployment masih bertanda Functions, jangan promosikan ke produksi: buka build log deployment tersebut dan periksa hasil deteksi runtime. Jangan membuat proyek atau database baru.
 
-Browser kini mencoba menyambung ulang setelah koneksi terputus dengan jeda bertahap (maksimum 30 detik), dan tombol Disconnect membatalkan percobaan ulang. Bridge menutup sesi browser ketika koneksi TikTok berakhir atau gagal agar mekanisme reconnect di browser dapat bekerja. Error autentikasi/konfigurasi WebSocket (kode kebijakan 1008) tidak diulang otomatis; periksa username dan konfigurasi terlebih dahulu.
+Halaman game otomatis memakai alamat bridge aman dari domain yang sedang dibuka (`wss://<domain>/bridge/ws` pada HTTPS). Masukkan username host TikTok tanpa tanda `@`. Browser mencoba menyambung ulang dengan jeda bertahap maksimum 30 detik; tombol Disconnect membatalkan retry. Error konfigurasi WebSocket kode 1008 tidak diulang otomatis.
 
-Integrasi TikTokLive adalah integrasi pihak ketiga, bukan API resmi TikTok, dan kompatibilitasnya dapat berubah. Event komentar, like, gift, dan follow masih harus diuji saat akun host benar-benar sedang LIVE. Jangan pernah memasukkan password, OTP, cookie, atau token akun ke aplikasi ini.
+Integrasi `tiktok-live-connector` adalah integrasi pihak ketiga, bukan API resmi TikTok, dan kompatibilitasnya dapat berubah. Event komentar, like, gift, dan follow belum dianggap terverifikasi sampai diuji pada sesi LIVE yang sah. Jangan pernah memasukkan password, OTP, cookie, atau token akun ke aplikasi ini.
 
 ## Batasan yang diketahui dan belum selesai
 
-- MVP pada layar hasil dihitung lokal berdasarkan poin yang diperoleh setiap pemain pada ronde yang baru selesai; ini berbeda dari Global MVP sepanjang waktu.
-- Global MVP dan papan peringkat global mengambil agregat poin dari API server, tetapi baru persisten lintas perangkat setelah PostgreSQL Enzonic terpasang.
-- Koneksi TikTok LIVE dan runtime WebSocket belum diverifikasi melalui sesi LIVE nyata. Server Node.js sudah disiapkan di repositori, tetapi runtime produksi baru aktif setelah Enzonic selesai membangun deployment terbaru.
-- Deployment sebelumnya yang terdeteksi sebagai FastAPI Functions tidak menyediakan WebSocket persisten; deploy terbaru harus memakai preset Node.js agar satu server menangani halaman, API, dan WebSocket.
-- Alur tulis-baca leaderboard perlu dites melalui API aplikasi meskipun database sudah aktif dan terhubung di Enzonic.
-- Audio dan animasi sudah ditambahkan di kode, tetapi belum diuji lintas perangkat dan browser secara menyeluruh.
+- MVP pada layar hasil dihitung lokal berdasarkan poin ronde aktif; Global MVP adalah agregat server.
+- API PostgreSQL, skor, leaderboard, dan Global MVP memiliki tes integrasi CI. Tes CI bukan bukti bahwa database produksi sudah terhubung di deployment Enzonic.
+- Server Node.js sudah disiapkan dalam repo, tetapi Server Mode produksi belum terverifikasi sampai build log menyatakan Server dan runtime log menunjukkan listener aktif.
+- Deployment Functions sebelumnya tidak menyediakan proses WebSocket persisten. Hanya deployment Server Mode yang boleh dipakai untuk LIVE.
+- Event TikTok perlu diuji saat sesi LIVE sah; audio, animasi, dan responsivitas juga perlu uji perangkat nyata.
 
 ## Menjalankan secara lokal
 
