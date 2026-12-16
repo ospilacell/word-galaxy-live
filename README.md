@@ -96,3 +96,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 Buka `http://localhost:8000`. Untuk bridge yang dipasang pada aplikasi yang sama, gunakan `ws://localhost:8000/bridge/ws`.
+
+### Cakupan pengujian server dan bridge
+
+`npm test` menjalankan server Node.js terhadap PostgreSQL uji dan memverifikasi halaman utama, readiness database, penulisan skor, akumulasi skor antar-round, leaderboard, Global MVP, validasi input, endpoint health, serta kebijakan WebSocket (path khusus, penolakan origin yang tidak dipercaya, format konfigurasi, dan validasi username). Tes bridge tidak mencoba masuk ke akun TikTok sungguhan; koneksi LIVE nyata tetap memerlukan host yang sedang siaran dan username publik yang benar.
