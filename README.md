@@ -25,6 +25,20 @@ Enzonic adalah satu-satunya target hosting produksi yang dipilih untuk proyek in
 
 Deployment web saat ini berjalan dalam mode Functions untuk halaman dan API. Mode ini tidak boleh dianggap sebagai bukti bahwa koneksi WebSocket TikTok LIVE berjalan terus-menerus. Bridge LIVE membutuhkan layanan Enzonic mode Server yang mendukung WebSocket persisten.
 
+### Pengaturan Enzonic Server Mode
+
+Untuk mengaktifkan WebSocket TikTok LIVE pada domain produksi yang sama:
+
+1. Buka proyek `word-galaxy-live` di Enzonic Deploy.
+2. Ubah mode runtime/deployment dari **Functions** menjadi **Server Mode**. Jangan membuat proyek atau domain produksi baru.
+3. Gunakan branch `main`, root direktori `./`, dan perintah startup `python server.py` (entry point yang tersedia di repositori).
+4. Pastikan dependensi dari `requirements.txt` terpasang dan variabel database `DATABASE_URL` tetap tersedia pada environment produksi. Jangan menghapus atau mengganti database PostgreSQL yang sudah terhubung.
+5. Deploy ulang, lalu periksa `/health/ready` dan `/bridge/`. Setelah keduanya merespons, uji WebSocket `/bridge/ws` sebelum menguji akun host yang sedang LIVE.
+
+Server Mode pada paket gratis Enzonic Deploy menyediakan satu instance dengan memori 512 MB dan dapat tidur setelah 15 menit tanpa aktivitas; permintaan berikutnya membangunkannya kembali. Artinya, koneksi LIVE yang sedang berjalan dapat terputus saat instance tidur. Untuk penggunaan siaran yang membutuhkan koneksi tanpa jeda, periksa batas paket dan kebijakan uptime yang berlaku di panel Enzonic.
+
+**Penting:** jangan mengubah domain produksi, menghapus resource PostgreSQL, atau membuat database baru saat mengganti mode. Perubahan mode runtime harus dilakukan pada proyek produksi yang sudah ada.
+
 ## Alamat produksi
 
 Alamat produksi yang harus dipertahankan:
