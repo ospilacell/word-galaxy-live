@@ -28,7 +28,7 @@ class AppSmokeTests(unittest.TestCase):
         html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
         self.assertIn('location.host+"/bridge/ws"', html)
         self.assertIn('wss://domain-produksi/bridge/ws', html)
-        self.assertIn('layanan Server', html)
+        self.assertIn('Enzonic Server Mode', html)
 
     def test_bridge_health(self):
         response = self.client.get("/bridge/")
